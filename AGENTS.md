@@ -8,6 +8,7 @@ This is the concise entry point for contributors and coding agents. Read it befo
 2. docs/architecture/EDUCATION-ARCHITECTURE.md — boundaries, dependencies, and integration.
 3. docs/architecture/BOUNDARY-OWNERSHIP.md — capability ownership and duplication rules.
 4. docs/architecture/ECOSYSTEM-INTEGRATION-AUDIT.md — source-backed sibling repository findings.
+5. docs/architecture/CONTRACT-DEPENDENCY-MAP.md — candidate public artifacts and contract verification gates.
 5. docs/roadmap/ROADMAP.md — staged implementation sequence.
 
 ## Rules
