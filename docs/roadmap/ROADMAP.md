@@ -6,16 +6,20 @@ This is a sequence of evidence gates, not a promise that every listed module mus
 
 - [x] Establish repository purpose and proposed bounded-context map.
 - [x] Establish initial cross-Numou capability ownership rules.
-- [ ] Inspect sibling repositories and confirm actual public contracts, versions, and dependency directions.
-- [ ] Inventory all repository files, modules, build configuration, workflows, and tests.
-- [ ] Decide authoritative parent build/BOM and module catalog format.
-- [ ] Record decisions and unresolved questions.
+- [x] Inspect sibling repository READMEs, agent policies, and available Maven descriptors for Core, Identity, Security, physical Access Control, Workforce, Finance, Budget, Document, and Notification.
+- [x] Correct the distinction between Identity subjects, Security principals, Core/Tenancy context, application authorization, and physical access control.
+- [x] Record source-backed integration findings and build caveats.
+- [x] Record candidate public contract artifact coordinates from selected module POMs.
+- [ ] Inspect exact public contract source/artifacts and verify compatible versions and consumer-facing intent.
+- [ ] Inventory every Education repository file, module, workflow, and test.
+- [ ] Verify clean-room Maven package resolution and decide the Education reactor/BOM composition.
 
-**Exit gate:** no duplicate ownership or framework baseline is assumed; build graph and module catalog are grounded in evidence.
+**Exit gate:** capability ownership is source-backed; exact contracts, repository inventory, and build graph are verified before implementation.
 
 ## M1 — Build and engineering foundation
 
-- [ ] Establish parent build and module aggregation consistent with the Numou BOM and Quarkus 4.x direction.
+- [ ] Establish the parent build and module aggregation consistent with the canonical Numou parent and platform BOM.
+- [ ] Confirm Java 21 and Quarkus 4.0.2 compatibility against the published Core baseline; keep domain/application modules framework-free.
 - [ ] Add formatting, compilation, unit/integration tests, dependency convergence, and static analysis.
 - [ ] Add module catalog and contribution guidance.
 - [ ] Reuse Numou standards for API/event versioning, tenant propagation, errors, observability, and migrations.
@@ -26,7 +30,7 @@ This is a sequence of evidence gates, not a promise that every listed module mus
 ## M2 — Shared contracts and first vertical slice
 
 - [ ] Implement only education primitives proven to be shared.
-- [ ] Establish identity and tenant integration through existing Numou contracts.
+- [ ] Establish Identity subject, Security principal/authorization, and Core/Tenancy integration through existing contracts.
 - [ ] Implement one complete school-management lifecycle (institution setup → academic year → class group → student enrolment).
 - [ ] Include authorization, audit, migrations, idempotency, and contract tests.
 - [ ] Document one supported deployment profile.
@@ -63,7 +67,7 @@ This is a sequence of evidence gates, not a promise that every listed module mus
 
 ## M6 — Ecosystem integrations and production readiness
 
-- [ ] Integrate document, notification, workforce, finance, budget, and history services through canonical contracts.
+- [ ] Integrate Document, Notification, Workforce, Finance, Budget, and History services through canonical contracts.
 - [ ] Add external SIS/LMS and government adapters where requirements are verified.
 - [ ] Complete privacy, security, backup/restore, retention, observability, and operational runbooks.
 - [ ] Validate demo, test, and production profiles independently.
@@ -72,4 +76,4 @@ This is a sequence of evidence gates, not a promise that every listed module mus
 
 ## Working rule
 
-Prefer one complete, tested vertical slice over many empty modules. Reassess the roadmap after each gate; do not implement speculative capabilities simply because they appear in this list.
+Prefer one complete, tested vertical slice over many empty modules. Reassess the roadmap after each evidence gate; do not implement speculative capabilities simply because they appear in this list.
