@@ -38,6 +38,7 @@ Education owns education-specific relationships, workflows, and records. It must
 - [Education architecture](docs/architecture/EDUCATION-ARCHITECTURE.md)
 - [Capability ownership matrix](docs/architecture/BOUNDARY-OWNERSHIP.md)
 - [Ecosystem integration audit](docs/architecture/ECOSYSTEM-INTEGRATION-AUDIT.md)
+- [Candidate contract dependency map](docs/architecture/CONTRACT-DEPENDENCY-MAP.md)
 - [Implementation roadmap](docs/roadmap/ROADMAP.md)
 
 ## Important domain boundaries
