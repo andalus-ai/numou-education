@@ -95,7 +95,7 @@ Do not duplicate gradebooks or create an assessment module merely to mirror LMS 
 | Audit/history | Numou history/audit capabilities | Emit domain facts and access context |
 | AI and agent runtime | numou-ai and Andalus | Expose authorized tools/contracts; never bypass domain authorization or approval |
 
-See [ECOSYSTEM-INTEGRATION-AUDIT.md](ECOSYSTEM-INTEGRATION-AUDIT.md) for source-backed repository findings and caveats.
+See [ECOSYSTEM-INTEGRATION-AUDIT.md](ECOSYSTEM-INTEGRATION-AUDIT.md) for source-backed repository findings and caveats, and [CONTRACT-DEPENDENCY-MAP.md](CONTRACT-DEPENDENCY-MAP.md) for candidate artifacts and verification gates.
 
 ## 5. Identity, principal, tenant, and authorization model
 
