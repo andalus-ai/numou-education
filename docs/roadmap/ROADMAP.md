@@ -9,7 +9,8 @@ This is a sequence of evidence gates, not a promise that every listed module mus
 - [x] Inspect sibling repository READMEs, agent policies, and available Maven descriptors for Core, Identity, Security, physical Access Control, Workforce, Finance, Budget, Document, and Notification.
 - [x] Correct the distinction between Identity subjects, Security principals, Core/Tenancy context, application authorization, and physical access control.
 - [x] Record source-backed integration findings and build caveats.
-- [ ] Inspect exact public contract source/artifacts and verify compatible versions.
+- [x] Record candidate public contract artifact coordinates from selected module POMs.
+- [ ] Inspect exact public contract source/artifacts and verify compatible versions and consumer-facing intent.
 - [ ] Inventory every Education repository file, module, workflow, and test.
 - [ ] Verify clean-room Maven package resolution and decide the Education reactor/BOM composition.
 
