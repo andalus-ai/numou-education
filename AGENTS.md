@@ -9,7 +9,8 @@ This is the concise entry point for contributors and coding agents. Read it befo
 3. docs/architecture/BOUNDARY-OWNERSHIP.md — capability ownership and duplication rules.
 4. docs/architecture/ECOSYSTEM-INTEGRATION-AUDIT.md — source-backed sibling repository findings.
 5. docs/architecture/CONTRACT-DEPENDENCY-MAP.md — candidate public artifacts and contract verification gates.
-5. docs/roadmap/ROADMAP.md — staged implementation sequence.
+6. docs/architecture/CONTRACT-VERIFICATION-STATUS.md — evidence verified so far and unresolved source/build gates.
+7. docs/roadmap/ROADMAP.md — staged implementation sequence.
 
 ## Rules
 
