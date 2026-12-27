@@ -5,6 +5,7 @@ import tech.kayys.numou.education.core.SchoolId;
 import tech.kayys.numou.education.school.domain.School;
 import tech.kayys.numou.education.school.spi.SchoolRepository;
 import tech.kayys.numou.education.security.application.EducationAuthorizationGuard;
+import tech.kayys.numou.education.security.application.EducationAccessDeniedException;
 import tech.kayys.numou.security.domain.valueobject.ActionType;
 import tech.kayys.numou.foundation.application.result.Result;
 
@@ -33,6 +34,8 @@ public class RegisterSchoolHandler {
                     }
                     return schools.save(school).thenApply(saved -> Result.success(saved.getId()));
                 })
-                .exceptionallyCompose(error -> Outcomes.failed("education.access.denied", "Access denied"));
+                .exceptionallyCompose(error -> EducationAccessDeniedException.isCausedBy(error)
+                        ? Outcomes.failed("education.access.denied", "Access denied")
+                        : java.util.concurrent.CompletableFuture.failedFuture(error));
     }
 }
