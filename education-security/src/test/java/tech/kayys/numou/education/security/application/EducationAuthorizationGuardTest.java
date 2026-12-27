@@ -36,13 +36,15 @@ class EducationAuthorizationGuardTest {
         };
 
         var result = new EducationAuthorizationGuard(current, policy)
-                .authorize(tenant, ActionType.CREATE, "education-school", "")
+                .authorize(tenant, ActionType.CREATE, "education-school", "", "parentSchoolId=school-1")
                 .toCompletableFuture().join();
 
         assertThat(result).isSameAs(verified);
         assertThat(captured.get().principal()).isSameAs(verified.principal());
         assertThat(captured.get().tenantId()).isEqualTo(verified.tenantId());
         assertThat(captured.get().resourceType()).isEqualTo("education-school");
+        assertThat(captured.get().resourceId()).isEmpty();
+        assertThat(captured.get().context()).isEqualTo("parentSchoolId=school-1");
     }
 
     @Test
