@@ -33,19 +33,19 @@ This is a sequence of evidence gates, not a promise that every listed module mus
 
 ## M2 — School-management first vertical slice
 
-Start with one coherent lifecycle rather than many empty modules:
+The proposed first slice is defined in [School Management First Vertical Slice Design](../architecture/SCHOOL-MANAGEMENT-FIRST-VERTICAL-SLICE.md).
 
 1. Register an education institution and map it explicitly to a platform tenant/deployment scope.
-2. Define academic year/period and class group (rombel).
-3. Register a learner relationship using Identity's canonical Person reference.
-4. Enrol the learner into the class group with effective dates and lifecycle state.
-5. Record guardian relationships as Education-owned relationships referencing canonical Identity subjects.
-6. Enforce Security authorization for institution, student, guardian, class, and record resources.
-7. Add audit, idempotency, migrations, and contract tests.
+2. Define academic year and class group (rombel).
+3. Enrol a learner using Identity's canonical Person reference.
+4. Add guardian relationships as a separately verified extension.
+5. Enforce Security authorization for institution, learner, guardian, class, and record resources.
+6. Add tenant isolation, audit, idempotency, migrations, and contract tests.
 
-- [ ] Define the first use-case scope and invariants.
+- [x] Define the first use-case scope, ownership decisions, aggregate boundaries, and initial invariants.
+- [ ] Resolve parent/BOM and selected contract artifacts from a clean consumer environment.
 - [ ] Implement only Education-owned domain concepts.
-- [ ] Integrate verified tenant/principal context and Security authorization through the supported ports.
+- [ ] Integrate verified tenant/principal context and Security authorization through supported ports.
 - [ ] Implement the complete lifecycle end-to-end.
 - [ ] Document one supported deployment profile.
 
