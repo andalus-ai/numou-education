@@ -2,13 +2,14 @@
 
 Numou Education is the education-domain capability suite in the Numou ecosystem. It supports composable Indonesian education deployments: school information systems (SIS), learning management (LMS), madrasah extensions, pesantren extensions, and combined institutional platforms.
 
-**Repository status:** implementation code, Maven module descriptors, and unit tests are present. This repository is not yet demonstrated to be production-ready: the current adapters are predominantly in-memory, no database migrations or GitHub Actions workflows were found in the inspected `main` tree, and runtime Security/Finance integrations still require verification.
+**Repository status:** implementation code, Maven module descriptors, and unit tests are present. This repository is not yet demonstrated to be production-ready: the current adapters are predominantly in-memory, no database migrations or GitHub Actions workflows were found in the inspected `main` tree, and Security integration has started in four creation use cases, but most handlers still require adoption; Finance integration remains to be verified.
 
 ## Implemented module map
 
 | Module | Maven artifact family | Responsibility |
 |---|---|---|
 | `school-core` | `numou-education-core` | Shared education value objects and identifiers. Its actual shared-kernel scope needs review against the rule that only stable concepts shared by multiple contexts belong here. |
+| `education-security` | `numou-education-security-application` | Shared application-layer integration with Numou Security's verified principal/tenant context and authorization SPI. Used by the first secured creation use cases; broader handler adoption is still in progress. |
 | `school-management` | `numou-school-*` | SIS: school, student, teacher, classroom, attendance, report-card and related school administration capabilities. |
 | `lms` | `numou-lms-*` | Courses, lessons, course enrolment, assignments, submissions, quizzes and learning activity grading. |
 | `school-madrasah` | `numou-madrasah-*` | Optional madrasah profile and curriculum/practice extensions. |
@@ -60,4 +61,4 @@ Education owns education-specific relationships, workflows, and records. It must
 
 ## Implementation approach
 
-Preserve the existing implementation while auditing it against the documented ecosystem boundaries. Prioritize verified Security/tenant context, Finance ownership, durable persistence and concurrency, privacy-safe identifiers, reproducible builds, and executable CI before expanding features. Do not remove existing APIs or data models until migration and compatibility decisions are documented.
+Preserve the existing implementation while auditing it against the documented ecosystem boundaries. Prioritize completing verified Security/tenant enforcement across every handler, Finance ownership, durable persistence and concurrency, privacy-safe identifiers, reproducible builds, and executable CI before expanding features. Do not remove existing APIs or data models until migration and compatibility decisions are documented.
