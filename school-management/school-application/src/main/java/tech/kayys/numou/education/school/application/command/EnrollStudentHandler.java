@@ -30,7 +30,7 @@ public class EnrollStudentHandler {
     public CompletionStage<Result<ClassroomId>> handle(EnrollStudentCommand cmd) {
         return authorization.authorize(cmd.tenantId(), ActionType.UPDATE, "education-classroom",
                         cmd.classroomId().value().toString())
-                .thenCompose(verified -> authorization.authorize(verified.tenantId(), ActionType.UPDATE,
+                .thenCompose(verified -> authorization.authorize(verified.tenantId(), ActionType.READ,
                                 "education-student", cmd.studentId().value().toString()))
                 .thenCompose(verified -> {
                     var tenantId = verified.tenantId();
