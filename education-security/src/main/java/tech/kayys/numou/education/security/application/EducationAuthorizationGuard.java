@@ -56,8 +56,8 @@ public final class EducationAuthorizationGuard {
                     authorization.authorize(new AccessRequest(
                             verified.principal(), verified.tenantId(), action, resourceType, resourceId, "")),
                     "Authorization service returned no decision");
-            return decision.subscribeAsCompletionStage().thenApply(result -> {
-                if (result == null || !result.isAllowed()) {
+            return decision.subscribeAsCompletionStage().handle((result, failure) -> {
+                if (failure != null || result == null || !result.isAllowed()) {
                     throw new CompletionException(new EducationAccessDeniedException());
                 }
                 return verified;
