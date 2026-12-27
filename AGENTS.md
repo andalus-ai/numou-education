@@ -4,15 +4,16 @@ This is the concise entry point for contributors and coding agents. Read it befo
 
 ## Required reading
 
-1. README.md — repository purpose and module map.
+1. README.md — repository purpose and implemented module map.
 2. docs/architecture/EDUCATION-ARCHITECTURE.md — boundaries, dependencies, and integration.
-3. docs/architecture/BOUNDARY-OWNERSHIP.md — capability ownership and duplication rules.
-4. docs/architecture/ECOSYSTEM-INTEGRATION-AUDIT.md — source-backed sibling repository findings.
-5. docs/architecture/CONTRACT-DEPENDENCY-MAP.md — candidate public artifacts and contract verification gates.
-6. docs/architecture/CONTRACT-VERIFICATION-STATUS.md — evidence verified so far and unresolved source/build gates.
-7. docs/architecture/CORE-FOUNDATION-CROSSCUTTING-AUDIT.md — event, outbox, idempotency, tenant, audit, and error integration rules.
-8. docs/architecture/SCHOOL-MANAGEMENT-FIRST-VERTICAL-SLICE.md — first SIS lifecycle, aggregate invariants, authorization, and test plan.
-9. docs/roadmap/ROADMAP.md — staged implementation sequence.
+3. docs/architecture/MODULE-CATALOG.md — actual module/artifact inventory and ownership.
+4. docs/architecture/BOUNDARY-OWNERSHIP.md — capability ownership and duplication rules.
+5. docs/architecture/IMPLEMENTATION-AUDIT.md — source-backed findings and unresolved production gates.
+6. docs/architecture/ECOSYSTEM-INTEGRATION-AUDIT.md — sibling repository findings.
+7. docs/architecture/CONTRACT-DEPENDENCY-MAP.md and CONTRACT-VERIFICATION-STATUS.md — dependency evidence and gaps.
+8. docs/architecture/CORE-FOUNDATION-CROSSCUTTING-AUDIT.md — event, outbox, idempotency, tenant, audit, and error integration rules.
+9. docs/architecture/SCHOOL-MANAGEMENT-FIRST-VERTICAL-SLICE.md — target SIS lifecycle and invariants.
+10. docs/roadmap/ROADMAP.md — staged implementation sequence.
 
 ## Rules
 
@@ -21,14 +22,15 @@ This is the concise entry point for contributors and coding agents. Read it befo
 - numou-access-control owns physical facility/access-point decisions; it is not the application authorization engine.
 - Audit existing code and sibling Numou contracts before adding a module, abstraction, dependency, or duplicate capability.
 - Each bounded context owns its domain model, invariants, application use cases, and persistence. Integrate through published public contracts, SPI, or versioned events; never reach into another module's tables or internal classes.
-- Keep the shared education kernel small. Defer `school-core` until stable education-specific contracts are demonstrably shared by at least two independent contexts.
+- Keep shared education concepts minimal. `school-core` already exists; do not expand it by default. Move concepts only after demonstrating stable education-specific reuse across independent contexts and documenting compatibility.
 - Madrasah and Pesantren capabilities are optional; basic school and LMS deployments must not require them.
-- Never put secrets, real student records, NIK, or other personal data in fixtures, tests, logs, examples, or documentation.
+- Finance owns invoice, receivable, payment, wallet, ledger and financial balance lifecycles. Do not add new Education-owned financial state. Existing fee-invoice/payment and santri-wallet code must be audited and migrated through an explicit compatibility plan; do not silently delete or duplicate records.
+- Never put secrets, real student records, NIK, or other personal data in fixtures, tests, logs, examples, or documentation. Avoid logging raw identifiers; sensitive identifier value objects must not reveal values through `toString()`.
 - Treat student and guardian data as high-sensitivity data. Apply data minimization, purpose limitation, scoped authorization, auditability, retention rules, and child-safety review.
-- Derive tenant and actor context from verified server-side execution context; never trust caller-supplied tenant headers or display names.
+- Derive tenant and actor context from verified server-side execution context; never trust caller-supplied tenant headers, command fields, or display names as proof of identity or tenant membership.
 - Reuse Core event, outbox, idempotency, tenant, audit, and error contracts only after artifact/BOM alignment and runtime wiring are verified. Do not create parallel infrastructure.
 - Do not claim a build or test passes unless the relevant command was actually run and its result recorded.
-- Use the canonical Numou Maven parent and BOM policy. Do not create a competing parent/BOM or copy legacy relative-parent configurations. Keep domain/application modules framework-free; verify actual published artifact availability before adding runtime dependencies.
+- Keep domain/application modules framework-free. Verify actual published artifact availability and a clean-room build before claiming independent buildability.
 
 ## Change workflow
 

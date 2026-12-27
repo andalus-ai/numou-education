@@ -20,6 +20,14 @@ class EducationCoreTest {
     }
 
     @Test
+    void nik_stringConversionDoesNotExposeNationalIdentifier() {
+        Nik nik = Nik.of("3211010101010001");
+
+        assertThat(nik.toString()).isEqualTo("Nik[REDACTED]");
+        assertThat(nik.toString()).doesNotContain(nik.value());
+    }
+
+    @Test
     void academicYear_startsInJuly() {
         assertThat(AcademicYear.containing(LocalDate.of(2025, 7, 1))).isEqualTo(AcademicYear.of(2025));
         assertThat(AcademicYear.containing(LocalDate.of(2026, 6, 30))).isEqualTo(AcademicYear.of(2025));

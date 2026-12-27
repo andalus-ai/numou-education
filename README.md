@@ -1,21 +1,21 @@
 # Numou Education
 
-Numou Education is the education-domain capability suite in the Numou ecosystem. It is intended to support composable Indonesian education deployments: school information systems (SIS), learning management (LMS), madrasah extensions, pesantren extensions, and combined institutional platforms.
+Numou Education is the education-domain capability suite in the Numou ecosystem. It supports composable Indonesian education deployments: school information systems (SIS), learning management (LMS), madrasah extensions, pesantren extensions, and combined institutional platforms.
 
-**Repository status:** architecture and repository foundation are being established. The module names below are proposed boundaries, not a claim that implementation modules or a build currently exist.
+**Repository status:** implementation code, Maven module descriptors, and unit tests are present. This repository is not yet demonstrated to be production-ready: the current adapters are predominantly in-memory, no database migrations or GitHub Actions workflows were found in the inspected `main` tree, and runtime Security/Finance integrations still require verification.
 
-## Proposed bounded contexts
+## Implemented module map
 
-| Proposed module | Artifact prefix | Responsibility |
+| Module | Maven artifact family | Responsibility |
 |---|---|---|
-| school-core (deferred) | none yet | Introduce only when stable education-specific contracts are shared by at least two independent contexts; not required for the first slice |
-| school-management (first) | numou-school-* | SIS: institution setup, academic years, class groups/rombel, learner enrolment, guardian relationships, attendance, official academic records |
-| lms | numou-lms-* | Courses, lessons, learning resources, enrolment, assignments, submissions, feedback, learning progress, activity-level grading |
-| school-madrasah | numou-madrasah-* | Optional madrasah profile and curriculum extensions |
-| school-pesantren | numou-pesantren-* | Optional santri, asrama, halaqah, hafalan, and leave-permit capabilities |
-| bom (deferred) | none yet | Add only when multiple published Education artifacts require version alignment |
+| `school-core` | `numou-education-core` | Shared education value objects and identifiers. Its actual shared-kernel scope needs review against the rule that only stable concepts shared by multiple contexts belong here. |
+| `school-management` | `numou-school-*` | SIS: school, student, teacher, classroom, attendance, report-card and related school administration capabilities. |
+| `lms` | `numou-lms-*` | Courses, lessons, course enrolment, assignments, submissions, quizzes and learning activity grading. |
+| `school-madrasah` | `numou-madrasah-*` | Optional madrasah profile and curriculum/practice extensions. |
+| `school-pesantren` | `numou-pesantren-*` | Optional santri, dormitory, halaqah, hafalan, leave-permit and related pesantren capabilities. |
+| `bom` | `numou-education-bom` | Education artifact version alignment. |
 
-The first school-management lifecycle is institution setup → academic year → class group → learner enrolment. See [First Vertical Slice Design](docs/architecture/SCHOOL-MANAGEMENT-FIRST-VERTICAL-SLICE.md).
+See [Module Catalog](docs/architecture/MODULE-CATALOG.md) for module ownership, artifact structure, optionality, and current implementation notes. See [Implementation Audit](docs/architecture/IMPLEMENTATION-AUDIT.md) for source-backed risks and next gates.
 
 ## Ownership boundaries
 
@@ -23,22 +23,23 @@ Numou Education must reuse canonical Numou capabilities rather than recreate the
 
 - Identity subjects and profiles: numou-identity.
 - Authentication, principals, verified execution context, and application authorization: numou-security.
-- Tenant lifecycle: Numou Core/Tenancy in andalus-ai/numu; Security supplies verified principal + tenant request context.
+- Tenant lifecycle: Numou Core/Tenancy in andalus-ai/numu; Security supplies verified principal + tenant execution context.
 - Physical campus access control only: numou-access-control.
 - Employment and HR: numou-workforce.
-- Billing, payments, and accounting: numou-finance.
+- Billing, payments, receivables, accounting and wallets: numou-finance.
 - Budget planning and control: numou-budget.
-- Document identity, versions, scanning, and storage integration: numou-document.
+- Document identity, versions, scanning and storage: numou-document.
 - Notification inbox and delivery: numou-notification.
 - AI and agent runtime: numou-ai and Andalus.
 
-Education owns education-specific relationships, workflows, and records. It must not own a parallel identity profile, security principal/authentication system, tenant engine, finance ledger, budget balance, HR lifecycle, document store, or notification delivery platform.
+Education owns education-specific relationships, workflows, and records. It must not own a parallel identity profile, security principal/authentication system, tenant engine, finance ledger, payment state machine, budget balance, HR lifecycle, document store, or notification delivery platform.
 
 ## Architecture and contributor guidance
 
 - [Agent guide](AGENTS.md)
 - [Education architecture](docs/architecture/EDUCATION-ARCHITECTURE.md)
-- [First vertical slice design](docs/architecture/SCHOOL-MANAGEMENT-FIRST-VERTICAL-SLICE.md)
+- [Module catalog](docs/architecture/MODULE-CATALOG.md)
+- [Implementation audit](docs/architecture/IMPLEMENTATION-AUDIT.md)
 - [Capability ownership matrix](docs/architecture/BOUNDARY-OWNERSHIP.md)
 - [Ecosystem integration audit](docs/architecture/ECOSYSTEM-INTEGRATION-AUDIT.md)
 - [Candidate contract dependency map](docs/architecture/CONTRACT-DEPENDENCY-MAP.md)
@@ -49,13 +50,14 @@ Education owns education-specific relationships, workflows, and records. It must
 ## Important domain boundaries
 
 - LMS activity grades are distinct from official academic results and report-card publication.
-- Madrasah and Pesantren are optional extensions, not dependencies of a basic SIS or LMS.
+- Madrasah and Pesantren are optional extensions, not dependencies of a basic SIS or LMS deployment.
 - NIK and student/guardian records require data minimization, scoped access, retention, and audit controls. Use synthetic data in tests and demos.
 - A canonical Identity subject is not automatically a Security principal.
 - A school, campus, foundation, or class is not automatically a tenant.
 - Guardian relationships, teaching assignments, and enrolment status are education facts, not automatic application permissions.
 - Application authorization belongs to Security. Physical Access Control is a separate campus-door/facility concern.
+- Fee definitions and education service references may belong to Education; invoice, receivable, payment, wallet, and ledger state belong to Finance.
 
 ## Implementation approach
 
-Complete the evidence gates for the canonical build and published contracts, then implement one complete, tested school-management vertical slice. Defer a shared Education kernel and Education BOM until reuse/versioning needs are demonstrated. Avoid empty modules and speculative abstractions.
+Preserve the existing implementation while auditing it against the documented ecosystem boundaries. Prioritize verified Security/tenant context, Finance ownership, durable persistence and concurrency, privacy-safe identifiers, reproducible builds, and executable CI before expanding features. Do not remove existing APIs or data models until migration and compatibility decisions are documented.
