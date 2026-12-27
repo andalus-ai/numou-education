@@ -49,6 +49,19 @@ class SchoolHandlersTest {
     }
 
     @Test
+    void registerStudent_rejectsTenantAssertionThatDiffersFromVerifiedContext() {
+        SchoolId school = registerSchool();
+        var command = new RegisterStudentCommand(TenantId.generate(), school, "Siti",
+                Gender.PEREMPUAN, LocalDate.of(2012, 5, 5), "Sumedang", Religion.ISLAM, null, "101");
+
+        var result = new RegisterStudentHandler(schools, students, EducationTestSecurity.allowFor(tenant))
+                .handle(command).toCompletableFuture().join();
+
+        assertThat(result.isFailure()).isTrue();
+        assertThat(result.failureError().get().code()).isEqualTo("education.access.denied");
+    }
+
+    @Test
     void registerStudent_rejectsDuplicateNisn() {
         SchoolId school = registerSchool();
         assertThat(registerStudent(school, "0123456789").isSuccess()).isTrue();
