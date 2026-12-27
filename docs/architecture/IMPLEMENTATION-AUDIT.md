@@ -1,25 +1,26 @@
 # Numou Education Implementation Audit
 
-**Audit basis:** recursive Git tree and source/POM inspection of `main` at commit `473f48a560c22bc83b0294133778613f8b1eafe6`. The tree response was not truncated. This is a source inspection, not a local Maven build or runtime verification.
+**Audit basis:** recursive Git tree and source/POM inspection of the post-PR-#6 `main` baseline at commit `7e5829ad7775e6b1f57c4cec79a343761ad1b755), followed by the current Security integration branch. The tree responses were not truncated. This is a source inspection, not a local Maven build or runtime verification.
 
 ## 1. Repository inventory
 
-The inspected tree contains 365 files and 273 tree entries, including:
+The feature-branch tree contains 375 tracked files, including:
 
 - Root Maven reactor and Education BOM.
-- Five capability areas: school-core, school-management, LMS, school-madrasah and school-pesantren.
+- Five domain capability areas plus the shared education-security application integration: school-core, school-management, LMS, school-madrasah, school-pesantren and education-security.
 - Domain, SPI, application and adapter layers in the bounded contexts.
 - Unit-test source files in all five areas.
 
 | Module | Main Java files | Test Java files |
 |---|---:|---:|
 | school-core | 19 | 1 |
-| school-management | 73 | 4 |
-| lms | 50 | 4 |
-| school-madrasah | 20 | 2 |
-| school-pesantren | 81 | 4 |
+| education-security | 2 | 2 |
+| school-management | 73 | 5 |
+| lms | 50 | 5 |
+| school-madrasah | 20 | 3 |
+| school-pesantren | 81 | 5 |
 
-No `.github/workflows` files, database migration files, or `src/main/resources` files were found in the inspected tree. The school and pesantren adapter examples inspected are in-memory repositories. Do not interpret the presence of tests as evidence that they pass; no local build/test command was run during this audit.
+No `.github/workflows` files or database migration files were found. The new education-security module adds a CDI `beans.xml` descriptor for resource-type provider discovery. The school and pesantren adapter examples inspected are in-memory repositories. Do not interpret the presence of tests as evidence that they pass; no local build/test command was run during this audit.
 
 ## 2. Confirmed architecture/documentation defects
 
@@ -59,7 +60,7 @@ This prevents these handlers, by themselves, from proving that the caller is aut
 
 **Partial implementation on the current feature branch:** a shared `education-security` module now provides `EducationAuthorizationGuard`, which obtains `VerifiedPrincipalContext` from `CurrentPrincipalContextPort`, requires the command's tenant assertion to match the verified tenant, and invokes `AuthorizationServicePort` with the verified principal and tenant. It fails closed for absent context, tenant mismatch, policy denial, or policy evaluation failure. It does not expose policy details and does not turn downstream repository errors into denials.
 
-The guard is currently wired into four creation handlers only: RegisterSchool, CreateCourse, RegisterMadrasahProfile and RegisterPesantren. Their tests now provide explicit verified test contexts. This is a first vertical slice, not repository-wide protection. The remaining SIS, LMS, Madrasah and Pesantren handlers—including reads/queries and sensitive transitions—must be audited and migrated before production exposure. Existing repository tenant comparisons remain necessary as defense in depth. Actor attribution/audit persistence is not yet implemented by this change.
+The guard is currently wired into four creation handlers only: RegisterSchool, CreateCourse, RegisterMadrasahProfile and RegisterPesantren. The module also registers four kebab-case resource types with Security and marks collection access as requiring resource-level scope. Creation is authorized against the resource collection (empty resource ID), with parent-school context supplied for course and madrasah profile creation; this avoids asking policy to authorize a not-yet-persisted aggregate ID. Their tests now provide explicit verified test contexts. This is a first vertical slice, not repository-wide protection. The remaining SIS, LMS, Madrasah and Pesantren handlers—including reads/queries and sensitive transitions—must be audited and migrated before production exposure. Existing repository tenant comparisons remain necessary as defense in depth. The Security resource type provider is a CDI bean; actual Quarkus/CDI discovery and the presence of a configured `ResourceAuthorizationPort` still need runtime verification. Actor attribution/audit persistence is not yet implemented by this change.
 
 ### 3.3 Identity/profile duplication needs a deliberate decision
 
