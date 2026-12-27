@@ -19,7 +19,7 @@ This catalog records the modules present in the repository tree. Presence in the
 - **application:** commands, queries and use-case orchestration.
 - **adapter:** replaceable implementations of ports.
 
-The current reactor (including the new education-security module) contains 365 tracked files in the prior audited tree; recount after this implementation branch is merged in the inspected recursive tree: 19 main Java files and 1 test Java file in school-core; 73/4 in school-management; 50/4 in LMS; 20/2 in madrasah; and 81/4 in pesantren. These are repository inventory counts, not a test-coverage measure.
+The current feature-branch tree contains 375 tracked files. Java source inventory: school-core 19 main / 1 test; education-security 2 / 2; school-management 73 / 5; LMS 50 / 5; madrasah 20 / 3; pesantren 81 / 5. These are source-file counts, not a test-coverage or test-pass measure.
 
 ## Cross-module rules
 
