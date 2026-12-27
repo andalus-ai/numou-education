@@ -27,13 +27,13 @@ No `.github/workflows` files, database migration files, or `src/main/resources` 
 
 The previous README described implementation modules and the Education BOM as proposed/deferred, although all are present in the root reactor and repository tree. The previous AGENTS guide also said to defer school-core without acknowledging the existing implementation.
 
-**Required action:** maintain docs as a description of actual code; mark a module as existing, proposed, deprecated, or deferred explicitly. Do not remove an existing module merely because an earlier design document deferred it.
+**Addressed in this PR:** README and AGENTS now describe the persisted modules and explicitly state that school-core exists and requires review rather than silent removal.
 
 ### 2.2 Merge-conflict markers in architecture
 
 The inspected `docs/architecture/EDUCATION-ARCHITECTURE.md` contained literal `<<<<<<< HEAD`, `=======`, and `>>>>>>> ...` markers and two competing versions of the architecture.
 
-**Required action:** resolve the document into one authoritative architecture. A repository-wide scan for conflict markers should be added to CI.
+**Addressed in this PR:** replaced the conflicted content with one coherent architecture. A repository-wide scan for conflict markers should still be added to CI.
 
 ## 3. High-priority ownership and security findings
 
@@ -67,11 +67,11 @@ Some attributes may be legitimate education-specific snapshots or historical fac
 
 **Required action:** inspect the Identity contract and define which attributes are authoritative Identity profile data, which are education-specific facts, and which historical snapshots are necessary. Prefer canonical subject references and explicit guardian relationships; do not copy contact/profile data without a documented purpose and synchronization rule.
 
-### 3.4 Sensitive identifier value object exposes raw value
+### 3.4 Sensitive identifier value object exposed raw value
 
-The inspected `school-core/.../Nik.java` overrides `toString()` to return the full 16-digit value. That makes accidental logging/string interpolation reveal a sensitive national identifier.
+The inspected `school-core/.../Nik.java` overrode `toString()` to return the full 16-digit value, allowing accidental logging/string interpolation to reveal a sensitive national identifier.
 
-**Required action:** redact `toString()` (or remove the override), provide an explicit narrowly scoped reveal method only if needed, and test that generated representations/logging do not expose the raw value. Review other personal identifier value objects similarly.
+**Addressed in this PR:** `Nik.toString()` now returns `Nik[REDACTED]`, and a unit test asserts that implicit string conversion does not contain the raw value. The explicit `value()` accessor remains available and must be used only at an authorized integration boundary. Review NISN/NUPTK and other personal identifiers similarly; this change does not claim they are fully protected.
 
 ## 4. Data integrity and production readiness gaps
 
@@ -86,13 +86,12 @@ The inspected `school-core/.../Nik.java` overrides `toString()` to return the fu
 
 ## 5. Recommended sequence
 
-1. **Reconcile the repository truth:** fix README, architecture, module catalog and agent guidance. Add conflict-marker validation.
-2. **Security boundary:** inspect all handlers and wire verified principal/tenant context and resource authorization; add fail-closed tests.
-3. **Finance boundary:** inspect actual Finance public contracts; design fee obligation, invoice, payment and santri-wallet migration without data loss.
-4. **Identity and privacy:** define canonical subject references, guardian relationships, profile ownership and redaction of NIK and other identifiers.
-5. **Persistence and integrity:** select durable adapters, migrations, tenant isolation, transaction boundaries, optimistic locking, uniqueness and idempotency.
-6. **Events and audit:** integrate public BusinessEvents/outbox and security audit only where required by real consumers.
-7. **Build and CI:** prove clean-room Maven resolution; add reproducible build, unit/integration tests, migration checks and architecture checks.
+1. **Security boundary:** inspect all handlers and wire verified principal/tenant context and resource authorization; add fail-closed tests.
+2. **Finance boundary:** inspect actual Finance public contracts; design fee obligation, invoice, payment and santri-wallet migration without data loss.
+3. **Identity and privacy:** define canonical subject references, guardian relationships, profile ownership and redaction of NIK and other identifiers.
+4. **Persistence and integrity:** select durable adapters, migrations, tenant isolation, transaction boundaries, optimistic locking, uniqueness and idempotency.
+5. **Events and audit:** integrate public BusinessEvents/outbox and security audit only where required by real consumers.
+6. **Build and CI:** prove clean-room Maven resolution; add reproducible build, unit/integration tests, migration checks and architecture checks.
 
 ## 6. Explicit non-claims
 
