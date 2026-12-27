@@ -22,11 +22,12 @@ public class CreateCourseHandler {
     }
 
     public CompletionStage<Result<CourseId>> handle(CreateCourseCommand cmd) {
-        return authorization.authorize(cmd.tenantId(), ActionType.CREATE, "education.course", "")
+        CourseId courseId = CourseId.generate();
+        return authorization.authorize(cmd.tenantId(), ActionType.CREATE, "education-course", courseId.value().toString())
                 .thenCompose(verified -> {
                     Course course;
                     try {
-                        course = Course.create(CourseId.generate(), verified.tenantId(), cmd.schoolId(), cmd.instructor(), cmd.title(),
+                        course = Course.create(courseId, verified.tenantId(), cmd.schoolId(), cmd.instructor(), cmd.title(),
                                 cmd.code(), cmd.academicYear(), cmd.semester());
                     } catch (IllegalArgumentException | NullPointerException e) {
                         return Outcomes.failed("lms.course.invalid", e.getMessage());
