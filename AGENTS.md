@@ -11,7 +11,8 @@ This is the concise entry point for contributors and coding agents. Read it befo
 5. docs/architecture/CONTRACT-DEPENDENCY-MAP.md — candidate public artifacts and contract verification gates.
 6. docs/architecture/CONTRACT-VERIFICATION-STATUS.md — evidence verified so far and unresolved source/build gates.
 7. docs/architecture/CORE-FOUNDATION-CROSSCUTTING-AUDIT.md — event, outbox, idempotency, tenant, audit, and error integration rules.
-8. docs/roadmap/ROADMAP.md — staged implementation sequence.
+8. docs/architecture/SCHOOL-MANAGEMENT-FIRST-VERTICAL-SLICE.md — first SIS lifecycle, aggregate invariants, authorization, and test plan.
+9. docs/roadmap/ROADMAP.md — staged implementation sequence.
 
 ## Rules
 
@@ -20,7 +21,7 @@ This is the concise entry point for contributors and coding agents. Read it befo
 - numou-access-control owns physical facility/access-point decisions; it is not the application authorization engine.
 - Audit existing code and sibling Numou contracts before adding a module, abstraction, dependency, or duplicate capability.
 - Each bounded context owns its domain model, invariants, application use cases, and persistence. Integrate through published public contracts, SPI, or versioned events; never reach into another module's tables or internal classes.
-- Keep the shared education kernel small. Domain-specific policy belongs to its owning context or an optional extension.
+- Keep the shared education kernel small. Defer `school-core` until stable education-specific contracts are demonstrably shared by at least two independent contexts.
 - Madrasah and Pesantren capabilities are optional; basic school and LMS deployments must not require them.
 - Never put secrets, real student records, NIK, or other personal data in fixtures, tests, logs, examples, or documentation.
 - Treat student and guardian data as high-sensitivity data. Apply data minimization, purpose limitation, scoped authorization, auditability, retention rules, and child-safety review.
