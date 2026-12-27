@@ -19,7 +19,7 @@ This catalog records the modules present in the repository tree. Presence in the
 - **application:** commands, queries and use-case orchestration.
 - **adapter:** replaceable implementations of ports.
 
-The current feature-branch tree contains 375 tracked files. Java source inventory: school-core 19 main / 1 test; education-security 2 / 2; school-management 73 / 5; LMS 50 / 5; madrasah 20 / 3; pesantren 81 / 5. These are source-file counts, not a test-coverage or test-pass measure.
+The current feature-branch tree contains 378 tracked files. Java source inventory: school-core 19 main / 1 test; education-security 2 / 2; school-management 73 / 5; LMS 50 / 5; madrasah 20 / 3; pesantren 81 / 5. These are source-file counts, not a test-coverage or test-pass measure.
 
 ## Cross-module rules
 
