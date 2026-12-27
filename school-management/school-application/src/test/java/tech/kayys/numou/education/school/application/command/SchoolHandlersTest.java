@@ -27,17 +27,17 @@ class SchoolHandlersTest {
     }
 
     private Result<StudentId> registerStudent(SchoolId school, String nisn) {
-        return new RegisterStudentHandler(schools, students).handle(new RegisterStudentCommand(tenant, school, "Siti",
+        return new RegisterStudentHandler(schools, students, EducationTestSecurity.allowFor(tenant)).handle(new RegisterStudentCommand(tenant, school, "Siti",
                 Gender.PEREMPUAN, LocalDate.of(2012, 5, 5), "Sumedang", Religion.ISLAM, nisn, "100")).toCompletableFuture().join();
     }
 
     private ClassroomId createClassroom(SchoolId school, int capacity, int year) {
-        return new CreateClassroomHandler(schools, classrooms).handle(new CreateClassroomCommand(tenant, school, "VII-A",
+        return new CreateClassroomHandler(schools, classrooms, EducationTestSecurity.allowFor(tenant)).handle(new CreateClassroomCommand(tenant, school, "VII-A",
                 GradeLevel.of(EducationLevel.SMP, 7), AcademicYear.of(year), capacity, null)).toCompletableFuture().join().orElseThrow();
     }
 
     private Result<ClassroomId> enroll(ClassroomId c, StudentId s) {
-        return new EnrollStudentHandler(classrooms, students).handle(new EnrollStudentCommand(tenant, c, s)).toCompletableFuture().join();
+        return new EnrollStudentHandler(classrooms, students, EducationTestSecurity.allowFor(tenant)).handle(new EnrollStudentCommand(tenant, c, s)).toCompletableFuture().join();
     }
 
     @Test
