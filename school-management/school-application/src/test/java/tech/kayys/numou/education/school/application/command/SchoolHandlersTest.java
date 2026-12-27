@@ -98,7 +98,7 @@ class SchoolHandlersTest {
         ClassroomId c = createClassroom(school, 30, 2025);
         StudentId s = registerStudent(school, "4444444444").orElseThrow();
         enroll(c, s);
-        var handler = new MarkAttendanceHandler(classrooms, sheets);
+        var handler = new MarkAttendanceHandler(classrooms, sheets, EducationTestSecurity.allowFor(tenant));
         LocalDate day = LocalDate.of(2025, 8, 18);
 
         var first = handler.handle(new MarkAttendanceCommand(tenant, c, day, Map.of(s, AttendanceStatus.HADIR), false)).toCompletableFuture().join();
