@@ -19,6 +19,7 @@
 
     <modules>
         <module>school-core</module>
+        <module>education-security</module>
         <module>school-management</module>
         <module>lms</module>
         <module>school-madrasah</module>
