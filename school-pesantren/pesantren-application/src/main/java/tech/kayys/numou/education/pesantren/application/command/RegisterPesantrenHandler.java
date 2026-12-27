@@ -22,12 +22,12 @@ public class RegisterPesantrenHandler {
     }
 
     public CompletionStage<Result<PesantrenId>> handle(RegisterPesantrenCommand cmd) {
-        PesantrenId pesantrenId = PesantrenId.generate();
-        return authorization.authorize(cmd.tenantId(), ActionType.CREATE, "education-pesantren", pesantrenId.value().toString())
+        String parentSchool = cmd.affiliatedSchool() == null ? "" : "parentSchoolId=" + cmd.affiliatedSchool().value();
+        return authorization.authorize(cmd.tenantId(), ActionType.CREATE, "education-pesantren", "", parentSchool)
                 .thenCompose(verified -> {
                     Pesantren pesantren;
                     try {
-                        pesantren = Pesantren.register(pesantrenId, verified.tenantId(), cmd.name(), cmd.nspp(),
+                        pesantren = Pesantren.register(PesantrenId.generate(), verified.tenantId(), cmd.name(), cmd.nspp(),
                                 cmd.type(), cmd.affiliatedSchool());
                     } catch (IllegalArgumentException | NullPointerException e) {
                         return Outcomes.failed("pesantren.invalid", e.getMessage());
