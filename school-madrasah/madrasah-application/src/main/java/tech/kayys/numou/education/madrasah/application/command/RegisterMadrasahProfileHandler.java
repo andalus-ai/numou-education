@@ -23,8 +23,8 @@ public class RegisterMadrasahProfileHandler {
     }
 
     public CompletionStage<Result<MadrasahProfileId>> handle(RegisterMadrasahProfileCommand cmd) {
-        return authorization.authorize(cmd.tenantId(), ActionType.CREATE, "education-madrasah-profile",
-                        cmd.schoolId().value().toString())
+        return authorization.authorize(cmd.tenantId(), ActionType.CREATE, "education-madrasah-profile", "",
+                        "parentSchoolId=" + cmd.schoolId().value())
                 .thenCompose(verified -> profiles.findBySchool(cmd.schoolId()).thenCompose(existing -> {
                     if (existing.isPresent()) {
                         return Outcomes.<MadrasahProfileId>failed("madrasah.profile.exists", "School already has a madrasah profile");
