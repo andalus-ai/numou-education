@@ -37,6 +37,20 @@ public final class EducationAuthorizationGuard {
             ActionType action,
             String resourceType,
             String resourceId) {
+        return authorize(assertedTenant, action, resourceType, resourceId, "");
+    }
+
+    /**
+     * The optional context carries a trusted domain scope (for example, the parent
+     * school ID when creating a course). It is evaluated by Security policy and is
+     * never treated as identity or tenant evidence.
+     */
+    public CompletionStage<VerifiedPrincipalContext> authorize(
+            TenantId assertedTenant,
+            ActionType action,
+            String resourceType,
+            String resourceId,
+            String policyContext) {
         final VerifiedPrincipalContext verified;
         try {
             verified = principalContext.require();
@@ -54,7 +68,7 @@ public final class EducationAuthorizationGuard {
         try {
             Uni<AccessDecision> decision = Objects.requireNonNull(
                     authorization.authorize(new AccessRequest(
-                            verified.principal(), verified.tenantId(), action, resourceType, resourceId, "")),
+                            verified.principal(), verified.tenantId(), action, resourceType, resourceId, policyContext)),
                     "Authorization service returned no decision");
             return decision.subscribeAsCompletionStage().handle((result, failure) -> {
                 if (failure != null || result == null || !result.isAllowed()) {
