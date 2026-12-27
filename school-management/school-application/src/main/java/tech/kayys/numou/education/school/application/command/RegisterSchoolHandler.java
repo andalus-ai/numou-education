@@ -23,11 +23,12 @@ public class RegisterSchoolHandler {
     }
 
     public CompletionStage<Result<SchoolId>> handle(RegisterSchoolCommand cmd) {
-        return authorization.authorize(cmd.tenantId(), ActionType.CREATE, "education.school", "")
+        SchoolId schoolId = SchoolId.generate();
+        return authorization.authorize(cmd.tenantId(), ActionType.CREATE, "education-school", schoolId.value().toString())
                 .thenCompose(verified -> {
                     School school;
                     try {
-                        school = School.register(SchoolId.generate(), verified.tenantId(), Npsn.of(cmd.npsn()), cmd.name(),
+                        school = School.register(schoolId, verified.tenantId(), Npsn.of(cmd.npsn()), cmd.name(),
                                 cmd.level(), cmd.curriculum(), cmd.ownership());
                     } catch (IllegalArgumentException | NullPointerException e) {
                         return Outcomes.failed("school.invalid", e.getMessage());
