@@ -51,13 +51,15 @@ These are financial lifecycles, not merely education fee definitions. They confl
 
 **Required action:** stop extending these Education-owned financial state machines. Inspect the actual Finance contracts and define an explicit migration/compatibility plan: Education should own fee/service catalog references and education-specific obligations; Finance should own invoices, receivables, payments, wallet balances and financial transactions. Preserve existing data and public APIs until migration and compatibility behavior are tested. Do not simply delete these classes.
 
-### 3.2 Command tenant IDs are not verified by the inspected handlers
+### 3.2 Command tenant IDs were not verified by the initial handler audit
 
 The inspected handlers accept `tenantId` from command objects and compare it with loaded aggregate tenant IDs. The handlers inspected do not inject or call the Security verified-principal context or authorization contracts.
 
 This prevents these handlers, by themselves, from proving that the caller is authenticated, authorized, or entitled to act for the supplied tenant. A matching tenant string/ID is not authorization.
 
-**Required action:** establish a trusted application boundary that derives tenant and actor from Security's verified execution context, authorizes the requested resource/action, and passes trusted context to the use case. Keep repository tenant predicates as an independent defense. Add fail-closed tests for absent context, tenant mismatch, unauthorized actions and cross-tenant lookups. Audit every command handler before treating this as a repository-wide conclusion.
+**Partial implementation on the current feature branch:** a shared `education-security` module now provides `EducationAuthorizationGuard`, which obtains `VerifiedPrincipalContext` from `CurrentPrincipalContextPort`, requires the command's tenant assertion to match the verified tenant, and invokes `AuthorizationServicePort` with the verified principal and tenant. It fails closed for absent context, tenant mismatch, policy denial, or policy evaluation failure. It does not expose policy details and does not turn downstream repository errors into denials.
+
+The guard is currently wired into four creation handlers only: RegisterSchool, CreateCourse, RegisterMadrasahProfile and RegisterPesantren. Their tests now provide explicit verified test contexts. This is a first vertical slice, not repository-wide protection. The remaining SIS, LMS, Madrasah and Pesantren handlers—including reads/queries and sensitive transitions—must be audited and migrated before production exposure. Existing repository tenant comparisons remain necessary as defense in depth. Actor attribution/audit persistence is not yet implemented by this change.
 
 ### 3.3 Identity/profile duplication needs a deliberate decision
 
@@ -86,7 +88,7 @@ The inspected `school-core/.../Nik.java` overrode `toString()` to return the ful
 
 ## 5. Recommended sequence
 
-1. **Security boundary:** inspect all handlers and wire verified principal/tenant context and resource authorization; add fail-closed tests.
+1. **Complete Security boundary:** extend the shared guard to every command and query handler, define stable resource/action identifiers and policy fixtures, derive actor attribution from verified principal context, and add fail-closed tests. The four secured creation handlers are only the first increment.
 2. **Finance boundary:** inspect actual Finance public contracts; design fee obligation, invoice, payment and santri-wallet migration without data loss.
 3. **Identity and privacy:** define canonical subject references, guardian relationships, profile ownership and redaction of NIK and other identifiers.
 4. **Persistence and integrity:** select durable adapters, migrations, tenant isolation, transaction boundaries, optimistic locking, uniqueness and idempotency.
@@ -95,4 +97,4 @@ The inspected `school-core/.../Nik.java` overrode `toString()` to return the ful
 
 ## 6. Explicit non-claims
 
-This audit does not claim that the repository builds, tests pass, packages are published, runtime authorization is wired elsewhere in the application, or the inspected code is the complete deployed system. Findings about individual handlers are limited to the files inspected. Re-audit the full tree before making broad removals or compatibility-breaking changes.
+This audit does not claim that the repository builds, tests pass, packages are published, all runtime authorization is wired, or the inspected code is the complete deployed system. The feature branch adds focused guard tests and test-context fixtures, but no Maven build or test command has been run. Findings about individual handlers are limited to the files inspected. Re-audit the full tree before making broad removals or compatibility-breaking changes.
