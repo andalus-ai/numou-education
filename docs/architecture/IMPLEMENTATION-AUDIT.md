@@ -4,7 +4,7 @@
 
 ## 1. Repository inventory
 
-The feature-branch tree contains 375 tracked files, including:
+The feature-branch tree contains 378 tracked files, including:
 
 - Root Maven reactor and Education BOM.
 - Five domain capability areas plus the shared education-security application integration: school-core, school-management, LMS, school-madrasah, school-pesantren and education-security.
