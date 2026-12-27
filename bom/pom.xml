@@ -21,6 +21,11 @@
         <dependencies>
             <dependency>
                 <groupId>tech.kayys.numou</groupId>
+                <artifactId>numou-education-security-application</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tech.kayys.numou</groupId>
                 <artifactId>numou-education-core</artifactId>
                 <version>${project.version}</version>
             </dependency>

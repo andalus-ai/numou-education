@@ -7,6 +7,7 @@ Numou Education is a composable education-domain capability suite for school inf
 ## 1. Implemented bounded contexts
 
 - `school-core`: existing education value objects and identifiers. Keep this deliberately small; its current contents require a reuse and privacy review.
+- `education-security`: shared application integration with Numou Security verified context, authorization SPI, and capability-owned resource type declarations. It is an integration module, not a second security system.
 - `school-management`: school administration, students, teachers, classrooms, attendance, official academic records and report cards.
 - `lms`: courses, lessons, course participation, assignments, submissions, quizzes and learning activity grading.
 - `school-madrasah`: optional madrasah-specific profile and education capabilities.
@@ -55,7 +56,7 @@ These concepts are distinct:
 - Security evaluates access using verified principal and tenant context, resource, action and policy.
 - Education owns enrolment, guardian relationships, teaching assignments and academic participation facts. These facts may inform policy but do not themselves grant broad access.
 
-Application commands must not treat caller-supplied tenant IDs or actor IDs as trusted context. Resolve tenant and principal from the verified Security execution context at the application boundary. Enforce resource authorization and tenant-scoped repository predicates independently. Missing policy/evaluator infrastructure must fail closed for protected operations.
+Application commands must not treat caller-supplied tenant IDs or actor IDs as trusted context. Resolve tenant and principal from the verified Security execution context at the application boundary. The shared `EducationAuthorizationGuard` obtains `VerifiedPrincipalContext`, compares any command tenant assertion to the verified tenant, and calls `AuthorizationServicePort` using only the verified principal and tenant. Education registers stable kebab-case resource types through Security's `ResourceTypeDefinitionProvider`; collection access is declared scope-required. Parent scope (such as the school ID when creating a course or madrasah profile) is passed as policy context, not identity evidence. Enforce resource authorization and tenant-scoped repository predicates independently. Missing context, denial, or policy/evaluator failure must fail closed for protected operations. The guard is currently wired into four creation handlers only; all remaining handlers and queries must be migrated before production exposure.
 
 Physical campus access is separate from application authorization: opening a door does not authorize access to student records.
 
@@ -92,7 +93,7 @@ This is architecture guidance, not a legal compliance determination.
 
 ## 8. Build, packaging and deployment
 
-The root Maven reactor currently includes `school-core`, `school-management`, `lms`, `school-madrasah`, `school-pesantren`, and `bom`. The root POM inherits `numou-framework` through a relative path into a sibling Core checkout. Verify both the intended workspace build and a clean-room build before claiming the repository is independently buildable.
+The root Maven reactor currently includes `school-core`, `education-security`, `school-management`, `lms`, `school-madrasah`, `school-pesantren`, and `bom`. The root POM inherits `numou-framework` through a relative path into a sibling Core checkout. Verify both the intended workspace build and a clean-room build before claiming the repository is independently buildable.
 
 The presence of a BOM or POM does not prove that artifacts are published or resolvable. Keep domain/application modules framework-free and add runtime-specific dependencies only to adapters or deployment modules.
 

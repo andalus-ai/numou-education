@@ -5,6 +5,7 @@ This catalog records the modules present in the repository tree. Presence in the
 | Module | Parent/aggregator artifact | Child artifacts | Main ownership | Optionality / notes |
 |---|---|---|---|---|
 | `school-core` | `numou-education-core` | single JAR | Education value objects and identifiers | Present and consumed by SIS/LMS-related code; audit shared-kernel scope and sensitive identifier behavior. |
+| `education-security` | `numou-education-security-application` | single JAR | Shared application integration with Numou Security verified context and authorization SPI | New shared integration module. Currently wired into RegisterSchool, CreateCourse, RegisterMadrasahProfile and RegisterPesantren only; remaining command/query handlers still need enforcement. Depends on `numou-security-spi` 0.1.0-SNAPSHOT. |
 | `school-management` | `numou-school` | `numou-school-domain`, `numou-school-spi`, `numou-school-application`, `numou-school-adapter` | SIS school, student, teacher, classroom, attendance and official academic records | Core school capability. Current adapter implementations inspected include in-memory repositories. Fee invoice/payment functionality is an ownership conflict with Finance. |
 | `lms` | `numou-lms` | `numou-lms-domain`, `numou-lms-spi`, `numou-lms-application`, `numou-lms-adapter` | Course, lesson, assignment, submission, quiz and learning activity lifecycle | Can be composed independently where school enrolment integration is not required. Current adapter inventory includes in-memory repositories. |
 | `school-madrasah` | `numou-madrasah` | `numou-madrasah-domain`, `numou-madrasah-spi`, `numou-madrasah-application`, `numou-madrasah-adapter` | Madrasah-specific profile, curriculum/practice records | Optional extension; should not be a transitive requirement of SIS/LMS. |
@@ -18,7 +19,7 @@ This catalog records the modules present in the repository tree. Presence in the
 - **application:** commands, queries and use-case orchestration.
 - **adapter:** replaceable implementations of ports.
 
-The current reactor contains 365 tracked files in the inspected recursive tree: 19 main Java files and 1 test Java file in school-core; 73/4 in school-management; 50/4 in LMS; 20/2 in madrasah; and 81/4 in pesantren. These are repository inventory counts, not a test-coverage measure.
+The current feature-branch tree contains 378 tracked files. Java source inventory: school-core 19 main / 1 test; education-security 2 / 2; school-management 73 / 5; LMS 50 / 5; madrasah 20 / 3; pesantren 81 / 5. These are source-file counts, not a test-coverage or test-pass measure.
 
 ## Cross-module rules
 

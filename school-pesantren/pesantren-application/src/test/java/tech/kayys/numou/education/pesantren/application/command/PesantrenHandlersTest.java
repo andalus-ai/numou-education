@@ -21,7 +21,7 @@ class PesantrenHandlersTest {
     private final InMemoryLeavePermitRepository permits = new InMemoryLeavePermitRepository();
 
     private PesantrenId pesantren() {
-        return new RegisterPesantrenHandler(pesantrens).handle(new RegisterPesantrenCommand(tenant, "Pondok Al-Ikhlas",
+        return new RegisterPesantrenHandler(pesantrens, EducationTestSecurity.allowFor(tenant)).handle(new RegisterPesantrenCommand(tenant, "Pondok Al-Ikhlas",
                 null, PesantrenType.SALAF, null)).toCompletableFuture().join().orElseThrow();
     }
 

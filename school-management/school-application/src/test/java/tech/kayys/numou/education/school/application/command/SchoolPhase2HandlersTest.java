@@ -27,7 +27,7 @@ class SchoolPhase2HandlersTest {
     private final InMemoryFeeInvoiceRepository invoices = new InMemoryFeeInvoiceRepository();
 
     private SchoolId school() {
-        return new RegisterSchoolHandler(schools).handle(new RegisterSchoolCommand(tenant, "20212345", "SMPN 1", EducationLevel.SMP,
+        return new RegisterSchoolHandler(schools, EducationTestSecurity.allowFor(tenant)).handle(new RegisterSchoolCommand(tenant, "20212345", "SMPN 1", EducationLevel.SMP,
                 Curriculum.KURIKULUM_MERDEKA, SchoolOwnership.NEGERI)).toCompletableFuture().join().orElseThrow();
     }
 

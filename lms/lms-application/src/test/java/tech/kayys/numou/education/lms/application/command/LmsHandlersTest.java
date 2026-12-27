@@ -22,7 +22,7 @@ class LmsHandlersTest {
     private final InMemorySubmissionRepository submissions = new InMemorySubmissionRepository();
 
     private CourseId publishedCourse() {
-        CourseId id = new CreateCourseHandler(courses).handle(new CreateCourseCommand(tenant, SchoolId.generate(),
+        CourseId id = new CreateCourseHandler(courses, EducationTestSecurity.allowFor(tenant)).handle(new CreateCourseCommand(tenant, SchoolId.generate(),
                 TeacherId.generate(), "IPA VII", "IPA-7", AcademicYear.of(2025), Semester.GANJIL))
                 .toCompletableFuture().join().orElseThrow();
         Course c = courses.findById(id).toCompletableFuture().join().orElseThrow();
@@ -45,14 +45,14 @@ class LmsHandlersTest {
 
     @Test
     void createCourse_rejectsBlankTitle() {
-        var r = new CreateCourseHandler(courses).handle(new CreateCourseCommand(tenant, SchoolId.generate(), TeacherId.generate(),
+        var r = new CreateCourseHandler(courses, EducationTestSecurity.allowFor(tenant)).handle(new CreateCourseCommand(tenant, SchoolId.generate(), TeacherId.generate(),
                 " ", "X", AcademicYear.of(2025), Semester.GANJIL)).toCompletableFuture().join();
         assertThat(r.failureError().get().code()).isEqualTo("lms.course.invalid");
     }
 
     @Test
     void enroll_failsOnDraftCourse() {
-        CourseId id = new CreateCourseHandler(courses).handle(new CreateCourseCommand(tenant, SchoolId.generate(), TeacherId.generate(),
+        CourseId id = new CreateCourseHandler(courses, EducationTestSecurity.allowFor(tenant)).handle(new CreateCourseCommand(tenant, SchoolId.generate(), TeacherId.generate(),
                 "IPA", "IPA-1", AcademicYear.of(2025), Semester.GANJIL)).toCompletableFuture().join().orElseThrow();
         var r = new EnrollStudentInCourseHandler(courses).handle(new EnrollStudentInCourseCommand(tenant, id, StudentId.generate())).toCompletableFuture().join();
         assertThat(r.failureError().get().code()).isEqualTo("lms.course.cannot-enroll");
@@ -60,7 +60,7 @@ class LmsHandlersTest {
 
     @Test
     void createAssignment_requiresPublishedCourse() {
-        CourseId draft = new CreateCourseHandler(courses).handle(new CreateCourseCommand(tenant, SchoolId.generate(), TeacherId.generate(),
+        CourseId draft = new CreateCourseHandler(courses, EducationTestSecurity.allowFor(tenant)).handle(new CreateCourseCommand(tenant, SchoolId.generate(), TeacherId.generate(),
                 "IPA", "IPA-1", AcademicYear.of(2025), Semester.GANJIL)).toCompletableFuture().join().orElseThrow();
         var r = new CreateAssignmentHandler(courses, assignments).handle(new CreateAssignmentCommand(tenant, draft, "PR", null,
                 NOW, 100, false, true)).toCompletableFuture().join();
