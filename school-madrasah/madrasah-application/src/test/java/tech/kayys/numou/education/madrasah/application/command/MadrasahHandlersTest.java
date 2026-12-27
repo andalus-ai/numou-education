@@ -23,7 +23,7 @@ class MadrasahHandlersTest {
 
     @Test
     void register_onePerSchool() {
-        var handler = new RegisterMadrasahProfileHandler(profiles);
+        var handler = new RegisterMadrasahProfileHandler(profiles, EducationTestSecurity.allowFor(tenant));
         SchoolId school = SchoolId.generate();
         var first = handler.handle(new RegisterMadrasahProfileCommand(tenant, school, "121232100001", EducationLevel.MA, MadrasahOwnership.SWASTA, true))
                 .toCompletableFuture().join();
@@ -36,7 +36,7 @@ class MadrasahHandlersTest {
 
     @Test
     void register_rejectsGeneralSchoolLevel() {
-        var r = new RegisterMadrasahProfileHandler(profiles).handle(new RegisterMadrasahProfileCommand(tenant, SchoolId.generate(),
+        var r = new RegisterMadrasahProfileHandler(profiles, EducationTestSecurity.allowFor(tenant)).handle(new RegisterMadrasahProfileCommand(tenant, SchoolId.generate(),
                 "121232100001", EducationLevel.SD, MadrasahOwnership.NEGERI, false)).toCompletableFuture().join();
         assertThat(r.failureError().get().code()).isEqualTo("madrasah.profile.invalid");
     }
