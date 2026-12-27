@@ -10,9 +10,12 @@ This is a sequence of evidence gates, not a promise that every listed module mus
 - [x] Correct the distinction between Identity subjects, Security principals, Core/Tenancy context, application authorization, and physical access control.
 - [x] Record source-backed integration findings and build caveats.
 - [x] Record candidate public contract artifact coordinates from selected module POMs.
-- [ ] Inspect exact public contract source/artifacts and verify compatible versions and consumer-facing intent.
-- [ ] Inventory every Education repository file, module, workflow, and test.
+- [x] Re-fetch selected Security, Core/Tenancy, Workforce, Document, Notification, and Budget POMs and record exactly what those descriptors establish.
+- [ ] Inspect exact public contract Java source/tests and verify compatible versions and consumer-facing intent.
+- [ ] Obtain a complete recursive Education repository inventory, including modules, workflows, and tests.
 - [ ] Verify clean-room Maven package resolution and decide the Education reactor/BOM composition.
+
+**Current M0.3 result:** the Education root `pom.xml` and proposed school module POMs are not present at the inspected paths. Code search did not return source results, and the available connector did not provide a recursive tree listing. This is an incomplete inventory, not proof that no source exists. Selected sibling POM evidence is recorded in [Contract Verification Status](../architecture/CONTRACT-VERIFICATION-STATUS.md). Do not scaffold Maven modules until the remaining evidence gates are satisfied.
 
 **Exit gate:** capability ownership is source-backed; exact contracts, repository inventory, and build graph are verified before implementation.
 
