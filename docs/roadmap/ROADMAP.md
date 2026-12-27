@@ -6,23 +6,25 @@ This is a sequence of evidence gates, not a promise that every listed module mus
 
 - [x] Establish repository purpose and proposed bounded-context map.
 - [x] Establish initial cross-Numou capability ownership rules.
-- [x] Inspect sibling repository READMEs, agent policies, and available Maven descriptors for Core, Identity, Security, physical Access Control, Workforce, Finance, Budget, Document, and Notification.
-- [x] Correct the distinction between Identity subjects, Security principals, Core/Tenancy context, application authorization, and physical access control.
+- [x] Inspect sibling repository READMEs, agent policies, and Maven descriptors for Core, Identity, Security, physical Access Control, Workforce, Finance, Budget, Document, and Notification.
+- [x] Correct the distinction between Identity subjects, Security principals, Core/Tenancy lifecycle, trusted request context, application authorization, and physical access control.
 - [x] Record source-backed integration findings and build caveats.
-- [x] Record candidate public contract artifact coordinates from selected module POMs.
-- [x] Re-fetch selected Security, Core/Tenancy, Workforce, Document, Notification, and Budget POMs and record exactly what those descriptors establish.
-- [ ] Inspect exact public contract Java source/tests and verify compatible versions and consumer-facing intent.
-- [ ] Obtain a complete recursive Education repository inventory, including modules, workflows, and tests.
-- [ ] Verify clean-room Maven package resolution and decide the Education reactor/BOM composition.
+- [x] Record candidate artifact coordinates from selected module POMs.
+- [x] Complete recursive Education `main` tree inventory: 7 files, 3 directories, no source, tests, build descriptors, migrations, or workflows.
+- [x] Inspect Identity `CanonicalSubjectReference` source/test and Security verified-principal, authorization, and principal-subject-binding contracts/tests.
+- [x] Inspect Core shared parent and platform BOM; identify that Core BOM manages Security/Tenancy but not Identity's subject contract.
+- [ ] Verify package publication and clean-room Maven resolution for the selected parent, BOM, Identity contract, and Security contracts.
+- [ ] Inspect Core event envelope, error, audit, idempotency, and tenant-propagation contracts needed by the first vertical slice.
+- [ ] Inspect exact consumer contracts for Workforce, Document, Notification, Finance, and Budget when a concrete use case requires them.
 
-**Current M0.3 result:** the Education root `pom.xml` and proposed school module POMs are not present at the inspected paths. Code search did not return source results, and the available connector did not provide a recursive tree listing. This is an incomplete inventory, not proof that no source exists. Selected sibling POM evidence is recorded in [Contract Verification Status](../architecture/CONTRACT-VERIFICATION-STATUS.md). Do not scaffold Maven modules until the remaining evidence gates are satisfied.
+**M0 conclusion:** ownership and primary identity/security integration boundaries are source-backed. Build and dependency decisions remain gated on package resolution. See [Contract Verification Status](../architecture/CONTRACT-VERIFICATION-STATUS.md) and [Contract Dependency Map](../architecture/CONTRACT-DEPENDENCY-MAP.md).
 
-**Exit gate:** capability ownership is source-backed; exact contracts, repository inventory, and build graph are verified before implementation.
+**Exit gate:** package resolution and required platform contracts are verified before committing to an Education Maven reactor.
 
 ## M1 — Build and engineering foundation
 
 - [ ] Establish the parent build and module aggregation consistent with the canonical Numou parent and platform BOM.
-- [ ] Confirm Java 21 and Quarkus 4.0.2 compatibility against the published Core baseline; keep domain/application modules framework-free.
+- [ ] Confirm Java 21 and Quarkus 4.0.2 compatibility from resolvable platform artifacts; keep domain/application modules framework-free.
 - [ ] Add formatting, compilation, unit/integration tests, dependency convergence, and static analysis.
 - [ ] Add module catalog and contribution guidance.
 - [ ] Reuse Numou standards for API/event versioning, tenant propagation, errors, observability, and migrations.
@@ -30,20 +32,30 @@ This is a sequence of evidence gates, not a promise that every listed module mus
 
 **Exit gate:** clean checkout builds and tests reproducibly; CI enforces the agreed baseline.
 
-## M2 — Shared contracts and first vertical slice
+## M2 — School-management first vertical slice
 
-- [ ] Implement only education primitives proven to be shared.
-- [ ] Establish Identity subject, Security principal/authorization, and Core/Tenancy integration through existing contracts.
-- [ ] Implement one complete school-management lifecycle (institution setup → academic year → class group → student enrolment).
-- [ ] Include authorization, audit, migrations, idempotency, and contract tests.
+Start with one coherent lifecycle rather than many empty modules:
+
+1. Register an education institution and map it explicitly to a platform tenant/deployment scope.
+2. Define academic year/period and class group (rombel).
+3. Register a learner relationship using Identity's canonical Person reference.
+4. Enrol the learner into the class group with effective dates and lifecycle state.
+5. Record guardian relationships as Education-owned relationships referencing canonical Identity subjects.
+6. Enforce Security authorization for institution, student, guardian, class, and record resources.
+7. Add audit, idempotency, migrations, and contract tests.
+
+- [ ] Define the first use-case scope and invariants.
+- [ ] Implement only Education-owned domain concepts.
+- [ ] Integrate verified tenant/principal context and Security authorization through the supported ports.
+- [ ] Implement the complete lifecycle end-to-end.
 - [ ] Document one supported deployment profile.
 
-**Exit gate:** an end-to-end use case works without cross-module persistence access or duplicated identity.
+**Exit gate:** the vertical slice works without cross-module persistence access, duplicate identity, or a parallel authorization/tenant engine.
 
 ## M3 — LMS integration
 
 - [ ] Implement course and learning-activity lifecycle.
-- [ ] Integrate learner/educator references through contracts.
+- [ ] Integrate learner/educator references through canonical subject contracts.
 - [ ] Support submissions, feedback, and activity-level grading.
 - [ ] Define the boundary between LMS grades and official school results.
 - [ ] Add import/export and offline synchronization only for validated use cases.
