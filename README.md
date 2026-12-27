@@ -2,7 +2,7 @@
 
 Numou Education is the education-domain capability suite in the Numou ecosystem. It supports composable Indonesian education deployments: school information systems (SIS), learning management (LMS), madrasah extensions, pesantren extensions, and combined institutional platforms.
 
-**Repository status:** implementation code, Maven module descriptors, and unit tests are present. This repository is not yet demonstrated to be production-ready: the current adapters are predominantly in-memory, no database migrations or GitHub Actions workflows were found in the inspected `main` tree, and Security integration has started in four creation use cases, but most handlers still require adoption; Finance integration remains to be verified.
+**Repository status:** implementation code, Maven module descriptors, and unit tests are present. Production readiness is not yet established: adapters are predominantly in-memory, database migrations and GitHub Actions workflows are absent from the inspected tree, Security enforcement is wired into four creation use cases only, and Finance integration remains to be completed.
 
 ## Implemented module map
 
