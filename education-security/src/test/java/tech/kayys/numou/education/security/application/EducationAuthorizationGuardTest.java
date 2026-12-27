@@ -36,13 +36,13 @@ class EducationAuthorizationGuardTest {
         };
 
         var result = new EducationAuthorizationGuard(current, policy)
-                .authorize(tenant, ActionType.CREATE, "education.school", "")
+                .authorize(tenant, ActionType.CREATE, "education-school", "")
                 .toCompletableFuture().join();
 
         assertThat(result).isSameAs(verified);
         assertThat(captured.get().principal()).isSameAs(verified.principal());
         assertThat(captured.get().tenantId()).isEqualTo(verified.tenantId());
-        assertThat(captured.get().resourceType()).isEqualTo("education.school");
+        assertThat(captured.get().resourceType()).isEqualTo("education-school");
     }
 
     @Test
@@ -51,7 +51,7 @@ class EducationAuthorizationGuardTest {
         AuthorizationServicePort policy = request -> Uni.createFrom().item(AccessDecision.allow("must not be reached"));
 
         assertThatThrownBy(() -> new EducationAuthorizationGuard(current, policy)
-                .authorize(TenantId.generate(), ActionType.CREATE, "education.school", "")
+                .authorize(TenantId.generate(), ActionType.CREATE, "education-school", "")
                 .toCompletableFuture().join())
                 .isInstanceOf(CompletionException.class)
                 .hasCauseInstanceOf(EducationAccessDeniedException.class);
@@ -68,7 +68,7 @@ class EducationAuthorizationGuardTest {
         };
 
         assertThatThrownBy(() -> new EducationAuthorizationGuard(current, policy)
-                .authorize(TenantId.generate(), ActionType.CREATE, "education.school", "")
+                .authorize(TenantId.generate(), ActionType.CREATE, "education-school", "")
                 .toCompletableFuture().join())
                 .isInstanceOf(CompletionException.class)
                 .hasCauseInstanceOf(EducationAccessDeniedException.class);
@@ -82,7 +82,7 @@ class EducationAuthorizationGuardTest {
         AuthorizationServicePort policy = request -> Uni.createFrom().item(AccessDecision.deny("private policy detail"));
 
         assertThatThrownBy(() -> new EducationAuthorizationGuard(current, policy)
-                .authorize(tenant, ActionType.UPDATE, "education.student", "student-1")
+                .authorize(tenant, ActionType.UPDATE, "education-school", "student-1")
                 .toCompletableFuture().join())
                 .isInstanceOf(CompletionException.class)
                 .hasCauseInstanceOf(EducationAccessDeniedException.class);
