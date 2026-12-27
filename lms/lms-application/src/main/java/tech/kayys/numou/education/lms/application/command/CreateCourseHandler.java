@@ -4,6 +4,7 @@ import tech.kayys.numou.education.lms.domain.Course;
 import tech.kayys.numou.education.lms.domain.CourseId;
 import tech.kayys.numou.education.lms.spi.CourseRepository;
 import tech.kayys.numou.education.security.application.EducationAuthorizationGuard;
+import tech.kayys.numou.education.security.application.EducationAccessDeniedException;
 import tech.kayys.numou.security.domain.valueobject.ActionType;
 import tech.kayys.numou.foundation.application.result.Result;
 
@@ -32,6 +33,8 @@ public class CreateCourseHandler {
                     }
                     return courses.save(course).thenApply(saved -> Result.success(saved.getId()));
                 })
-                .exceptionallyCompose(error -> Outcomes.failed("education.access.denied", "Access denied"));
+                .exceptionallyCompose(error -> EducationAccessDeniedException.isCausedBy(error)
+                        ? Outcomes.failed("education.access.denied", "Access denied")
+                        : java.util.concurrent.CompletableFuture.failedFuture(error));
     }
 }
