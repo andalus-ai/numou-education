@@ -8,16 +8,15 @@ This is a sequence of evidence gates, not a promise that every listed module mus
 - [x] Establish initial cross-Numou capability ownership rules.
 - [x] Inspect sibling repository READMEs, agent policies, and Maven descriptors for Core, Identity, Security, physical Access Control, Workforce, Finance, Budget, Document, and Notification.
 - [x] Correct the distinction between Identity subjects, Security principals, Core/Tenancy lifecycle, trusted request context, application authorization, and physical access control.
-- [x] Record source-backed integration findings and build caveats.
-- [x] Record candidate artifact coordinates from selected module POMs.
 - [x] Complete recursive Education `main` tree inventory: 7 files, 3 directories, no source, tests, build descriptors, migrations, or workflows.
 - [x] Inspect Identity `CanonicalSubjectReference` source/test and Security verified-principal, authorization, and principal-subject-binding contracts/tests.
-- [x] Inspect Core shared parent and platform BOM; identify that Core BOM manages Security/Tenancy but not Identity's subject contract.
-- [ ] Verify package publication and clean-room Maven resolution for the selected parent, BOM, Identity contract, and Security contracts.
-- [ ] Inspect Core event envelope, error, audit, idempotency, and tenant-propagation contracts needed by the first vertical slice.
-- [ ] Inspect exact consumer contracts for Workforce, Document, Notification, Finance, and Budget when a concrete use case requires them.
+- [x] Inspect Core shared parent/platform BOM and identify missing BOM management for Identity subject, Event Domain/SPI, and Reliability SPI artifacts.
+- [x] Inspect Core event envelope/versioning, outbox, idempotency, tenant isolation/context, audit metadata, and application error contracts.
+- [ ] Verify package publication and clean-room Maven resolution for the selected parent, BOM, Identity, Security, Event, and Reliability contracts.
+- [ ] Reconcile Core BOM coverage and the generic ApplicationErrors/base HTTP mapper inconsistency with Core owners.
+- [ ] Inspect exact consumer-facing contracts for Workforce, Document, Notification, Finance, and Budget when a concrete use case requires them.
 
-**M0 conclusion:** ownership and primary identity/security integration boundaries are source-backed. Build and dependency decisions remain gated on package resolution. See [Contract Verification Status](../architecture/CONTRACT-VERIFICATION-STATUS.md) and [Contract Dependency Map](../architecture/CONTRACT-DEPENDENCY-MAP.md).
+**M0 conclusion:** Education's repository inventory and primary identity/security/core cross-cutting semantics are source-backed. Package resolution and selected Core contract/BOM gaps remain open. See [Contract Verification Status](../architecture/CONTRACT-VERIFICATION-STATUS.md), [Contract Dependency Map](../architecture/CONTRACT-DEPENDENCY-MAP.md), and [Core/Foundation Cross-Cutting Contract Audit](../architecture/CORE-FOUNDATION-CROSSCUTTING-AUDIT.md).
 
 **Exit gate:** package resolution and required platform contracts are verified before committing to an Education Maven reactor.
 
