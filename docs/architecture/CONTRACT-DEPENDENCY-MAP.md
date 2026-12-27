@@ -1,48 +1,54 @@
 # Numou Education — Contract Dependency Map
 
-**Status:** preliminary dependency map from inspected Maven descriptors; not an approved dependency list.  
-**Version observed:** most inspected capability descriptors use `0.1.0-SNAPSHOT`. Artifact publication and API compatibility have not been verified in a clean Maven environment.
+**Status:** source-inspected candidate contracts; not yet a production dependency lockfile.  
+**Version observed:** current sibling artifacts use `0.1.0-SNAPSHOT`. Publication and clean-room resolution have not been verified.
 
-## 1. Candidate platform contracts
+## 1. Verified primary integration contracts
 
-| Concern | Repository/module observed | Maven artifact observed | Intended use in Education | Current confidence |
-|---|---|---|---|---|
-| Canonical subject reference | numou-identity / `numou-identity-contract` | `tech.kayys.numou:numou-identity-contract` | Typed Person/Organization subject reference in Education aggregates and events | Artifact coordinate verified in POM; exact Java API and publication not yet verified |
-| Security policy/context ports | numou-security / `security-spi` | `tech.kayys.numou:numou-security-spi` | Security authorization, principal context and policy integration | Artifact coordinate verified in POM; exact consumer API and publication not yet verified |
-| Security application services | numou-security / `security-application` | `tech.kayys.numou:numou-security-application` | Application-level authorization/context services where required by the host composition | Artifact coordinate verified in POM; inspect actual public service contract before depending |
-| Tenant repository/provisioning ports | numu Core / `core/tenancy/tenancy-spi` | `tech.kayys.numou:numou-tenancy-spi` | Tenant-related integration only where Education genuinely needs tenancy operations; ordinary request context should use the platform's verified context contract | Artifact coordinate verified in POM; do not couple every Education module to tenancy lifecycle APIs |
-| Tenant application use cases | numu Core / `core/tenancy/tenancy-application` | `tech.kayys.numou:numou-tenancy-application` | Provisioning or tenant lifecycle orchestration only if a deployment host owns that workflow | Artifact coordinate verified in POM; not a default Education dependency |
-| Workforce integration ports | numou-workforce / `workforce-spi` | `tech.kayys.numou:numou-workforce-spi` | Worker/employment integration only where an Education use case needs workforce-owned facts | Artifact coordinate verified in POM; exact public consumer contract and lifecycle boundary need inspection |
-| Document application | numou-document / `document/numou-document-application` | `tech.kayys.numou:numou-document-application` | Document lifecycle/evidence integration through the supported application contract | Artifact coordinate verified in POM; package publication and API stability not verified |
-| Notification application | numou-notification / `notification-application` | `tech.kayys.numou:numou-notification-application` | Publish notification intents through Notification use cases | Artifact coordinate verified in POM; recipient/intent API needs source inspection |
-| Finance billing | numou-finance / `billing` | `tech.kayys.numou:finance-billing` is an aggregator; nested core/extensions own implementation artifacts | Financial obligations/invoice workflow through the actual published billing application contract | Aggregator coordinate verified; do not depend on aggregator as an API without finding the application artifact |
+| Concern | Verified public type/artifact | Education use | Dependency decision |
+|---|---|---|---|
+| Canonical person/organization reference | `numou-identity-contract`: `CanonicalSubjectReference(UUID subjectId, String subjectType)` | Store references to Identity-owned Person/Organization subjects in Education relationships and events. | Candidate direct dependency only where used. It is not currently listed in Core `numou-bom`; do not assume BOM management. |
+| Verified caller and tenant scope | `numou-security-spi`: `CurrentPrincipalContextPort`, `VerifiedPrincipalContext` | Resolve authenticated actor and trusted tenant scope at the application boundary. | Preferred Security context contract. `current()` may be empty; `require()` fails closed. |
+| Application authorization | `numou-security-spi`: `AuthorizationServicePort`, `AccessRequest`, `AccessDecision` | Authorize Education actions/resources with tenant and resource context. | Use Security; never duplicate RBAC/ABAC or rely on role strings alone. |
+| Resource-level policy | `numou-security-spi`: `ResourceAuthorizationPort` | Fine-grained student, guardian, class, assessment, and record access. | Configure resource types and policies through Security's supported composition; missing required evaluator must deny. |
+| Tenant lifecycle/provisioning | Core `numou-tenancy-spi`: repository and provisioner ports | Only if a deployment explicitly orchestrates tenant lifecycle/provisioning. | Not a default Education dependency and not the current-request context API. |
 
-## 2. Do not add these as default dependencies
+### Important identity/principal distinction
 
-- Identity adapter or persistence modules: Education should use subject contracts and application-facing APIs, not Identity tables/adapters.
-- Security adapter, credential persistence, or password hashing modules: host composition owns runtime wiring; Education uses public Security contracts.
-- Tenancy persistence/adapter modules: Core owns tenant data and trusted tenant context.
-- Workforce persistence modules: Education must not read workforce tables directly.
-- Finance accounting/payment adapters: Finance owns financial execution and persistence.
-- Document storage provider modules: Education stores Document references, not storage-provider keys or byte persistence.
-- Notification provider modules: Education emits intents; Notification owns provider delivery.
-- Physical Access Control adapters unless a deployment explicitly includes campus door/controller integration.
+Identity's `CanonicalSubjectReference` is only a canonical Person/Organization reference. Security owns the separate verified association between a Security principal and an Identity subject through `PrincipalSubjectBinding` / `PrincipalSubjectBindingService`. The Security binding workflow requires a verified HUMAN principal, verified tenant, one-time proof, and Identity-side subject verification; the binding itself grants no tenant membership or permissions.
 
-## 3. Build/version caveats discovered
+Education must therefore:
+- store canonical subject IDs/types for student, guardian, educator, and organization relationships;
+- keep education-specific roles/relationships (e.g. guardian-of-student, assigned educator) in Education;
+- never treat a subject reference as authentication or authorization;
+- never create a duplicate principal-subject binding lifecycle.
 
-- The Core Maven policy distinguishes `numou-parent` (shared build parent), `numou-bom` (platform/composition catalog), and optional capability-specific BOMs.
-- Identity, Security, and Workforce POMs inspected inherit `numou-parent:0.1.0-SNAPSHOT` and use Java 21. Identity and Security document Quarkus 4.0.2 as the current runtime baseline.
-- Notification documents Quarkus 4.0.2 / Java 21 and inherits the shared parent.
-- Some extracted repositories remain inconsistent: Document's inspected reactor uses the `numou-framework` parent coordinate; Finance's root uses `numou-framework` and the billing aggregator POM explicitly overrides Quarkus to 3.15.1 despite the newer root-level direction. Budget's current root POM still uses a relative parent path into a Core checkout.
-- These inconsistencies mean Education must not copy one sibling's POM blindly. Confirm the published parent/BOM coordinates, active platform version, and clean-room resolution before creating the Education root POM.
-- A declared dependency coordinate is not evidence that the artifact is published, resolvable, API-stable, or safe for a production consumer.
+## 2. Optional integrations — source inspection still required
 
-## 4. Required next contract inspection
+| Capability | Candidate artifact observed | Potential Education use | Gate before dependency |
+|---|---|---|---|
+| Workforce | `numou-workforce-spi` | Verify employment/worker facts for educators or staff. | Inspect public application/port contracts; Education still owns teaching assignments and academic responsibilities. |
+| Document | `numou-document-application` | Student evidence, certificates, signed forms, report-card files. | Inspect document reference, version, lifecycle, and authorization APIs. |
+| Notification | `numou-notification-application` | Delivery of school communications and workflow notifications. | Inspect notification intent, recipient, preference, and idempotency contracts. |
+| Finance | Billing application artifact not yet established; `finance-billing` is an aggregator. | Fee definitions may be Education-owned; invoices, receivables, payments, and ledger are Finance-owned. | Identify exact published Finance application contract before integration. |
+| Budget | `numou-budget` reactor contains domain/application/SPI/adapter modules. | Read budget availability or submit commitments where applicable. | Inspect the consumer-facing API; do not depend on the root aggregator or access budget persistence. |
 
-Before adding any dependency:
-1. Read the Java source and tests for the exact candidate public type, not only the POM description.
-2. Confirm whether the contract is intended for external capability consumers or only intra-repository adapters.
-3. Check tenant and principal provenance, authorization behavior, idempotency, and failure semantics.
-4. Verify the artifact is in the owning capability's release/BOM and can be resolved from a clean local Maven repository.
-5. Add only the minimum contract artifacts to the module that needs them; do not make the shared education kernel depend on runtime/security adapters.
-6. Add consumer contract tests and document optional host wiring.
+## 3. Build and version alignment
+
+- Core `core/parent/pom.xml` defines `numou-parent:0.1.0-SNAPSHOT`, Java 21, and Quarkus BOM 4.0.2.
+- Core `core/bom/pom.xml` defines `numou-bom`; it manages `numou-security-spi` and `numou-tenancy-spi`, but does not currently manage `numou-identity-contract`.
+- Identity's root reactor includes `numou-identity-contract`, whose POM inherits `numou-parent` and has only JUnit as a test dependency. No Identity BOM was present in the inspected Identity tree.
+- Security's root reactor includes `numou-security-spi`; its own BOM imports `numou-bom`.
+- Parent/BOM POMs declare GitHub Packages configuration. Actual artifact publication and clean-room resolution have not been verified.
+- Other extracted repositories still show parent/version inconsistencies. Do not copy their POMs or assume every candidate coordinate resolves.
+
+## 4. Dependency rules
+
+1. Keep the Education shared kernel free of Security application/runtime, persistence, and provider dependencies.
+2. Keep Education domain/application modules framework-independent.
+3. Use Identity subject references; do not copy global person/contact/profile data.
+4. Use Security verified context and authorization contracts; do not parse tenant headers or implement a parallel access policy engine.
+5. Use Tenancy lifecycle APIs only for explicit lifecycle orchestration, not to discover the current tenant from a request.
+6. Add optional capability dependencies only in the Education module that needs them.
+7. Do not treat POM presence as proof of release, compatibility, or clean-room resolution.
+8. Add consumer contract tests once the artifacts can be resolved from a clean environment.
