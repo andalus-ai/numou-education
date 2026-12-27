@@ -27,7 +27,7 @@ class PesantrenPhase2HandlersTest {
     private final InMemoryDisciplineRecordRepository discipline = new InMemoryDisciplineRecordRepository();
 
     private PesantrenId pesantren() {
-        return new RegisterPesantrenHandler(pesantrens).handle(new RegisterPesantrenCommand(tenant, "Pondok", null, PesantrenType.SALAF, null))
+        return new RegisterPesantrenHandler(pesantrens, EducationTestSecurity.allowFor(tenant)).handle(new RegisterPesantrenCommand(tenant, "Pondok", null, PesantrenType.SALAF, null))
                 .toCompletableFuture().join().orElseThrow();
     }
 
