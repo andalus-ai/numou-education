@@ -22,7 +22,7 @@ class SchoolHandlersTest {
     private final InMemoryAttendanceSheetRepository sheets = new InMemoryAttendanceSheetRepository();
 
     private SchoolId registerSchool() {
-        return new RegisterSchoolHandler(schools).handle(new RegisterSchoolCommand(tenant, "20212345", "SMPN 1",
+        return new RegisterSchoolHandler(schools, EducationTestSecurity.allowFor(tenant)).handle(new RegisterSchoolCommand(tenant, "20212345", "SMPN 1",
                 EducationLevel.SMP, Curriculum.KURIKULUM_MERDEKA, SchoolOwnership.NEGERI)).toCompletableFuture().join().orElseThrow();
     }
 
@@ -42,7 +42,7 @@ class SchoolHandlersTest {
 
     @Test
     void registerSchool_rejectsBadNpsn() {
-        Result<SchoolId> r = new RegisterSchoolHandler(schools).handle(new RegisterSchoolCommand(tenant, "123", "X",
+        Result<SchoolId> r = new RegisterSchoolHandler(schools, EducationTestSecurity.allowFor(tenant)).handle(new RegisterSchoolCommand(tenant, "123", "X",
                 EducationLevel.SD, Curriculum.KTSP, SchoolOwnership.SWASTA)).toCompletableFuture().join();
         assertThat(r.isFailure()).isTrue();
         assertThat(r.failureError().get().code()).isEqualTo("school.invalid");
