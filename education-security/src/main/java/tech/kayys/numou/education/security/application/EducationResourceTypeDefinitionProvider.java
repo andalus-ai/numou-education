@@ -17,6 +17,10 @@ public class EducationResourceTypeDefinitionProvider implements ResourceTypeDefi
             new ResourceTypeDefinition("education-classroom", "education-school-management", true),
             new ResourceTypeDefinition("education-report-card", "education-school-management", true),
             new ResourceTypeDefinition("education-course", "education-lms", true),
+            new ResourceTypeDefinition("education-assignment", "education-lms", true),
+            new ResourceTypeDefinition("education-quiz", "education-lms", true),
+            new ResourceTypeDefinition("education-submission", "education-lms", true),
+            new ResourceTypeDefinition("education-quiz-attempt", "education-lms", true),
             new ResourceTypeDefinition("education-madrasah-profile", "education-madrasah", true),
             new ResourceTypeDefinition("education-pesantren", "education-pesantren", true));
 
