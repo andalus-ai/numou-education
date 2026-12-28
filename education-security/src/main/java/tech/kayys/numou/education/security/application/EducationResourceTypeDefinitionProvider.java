@@ -14,6 +14,7 @@ public class EducationResourceTypeDefinitionProvider implements ResourceTypeDefi
     private static final List<ResourceTypeDefinition> RESOURCE_TYPES = List.of(
             new ResourceTypeDefinition("education-school", "education-school-management", true),
             new ResourceTypeDefinition("education-student", "education-school-management", true),
+            new ResourceTypeDefinition("education-teacher", "education-school-management", true),
             new ResourceTypeDefinition("education-classroom", "education-school-management", true),
             new ResourceTypeDefinition("education-report-card", "education-school-management", true),
             new ResourceTypeDefinition("education-course", "education-lms", true),
