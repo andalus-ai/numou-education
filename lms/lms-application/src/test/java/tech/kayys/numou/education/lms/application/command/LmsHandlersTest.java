@@ -118,6 +118,6 @@ class LmsHandlersTest {
     void otherTenantCannotSeeCourse() {
         CourseId c = publishedCourse();
         var r = new EnrollStudentInCourseHandler(courses, EducationTestSecurity.allowFor(tenant)).handle(new EnrollStudentInCourseCommand(TenantId.generate(), c, StudentId.generate())).toCompletableFuture().join();
-        assertThat(r.failureError().get().code()).isEqualTo("lms.course.not-found");
+        assertThat(r.failureError().get().code()).isEqualTo("education.access.denied");
     }
 }
