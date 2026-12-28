@@ -48,7 +48,7 @@ class SchoolPhase2HandlersTest {
     }
 
     private tech.kayys.numou.foundation.application.result.Result<LessonSlotId> schedule(ClassroomId c, TeacherId t, int sh, int eh) {
-        return new ScheduleLessonHandler(classrooms, teachers, slots).handle(new ScheduleLessonCommand(tenant, c, t, "MTK",
+        return new ScheduleLessonHandler(classrooms, teachers, slots, EducationTestSecurity.allowFor(tenant)).handle(new ScheduleLessonCommand(tenant, c, t, "MTK",
                 DayOfWeek.MONDAY, LocalTime.of(sh, 0), LocalTime.of(eh, 0), null)).toCompletableFuture().join();
     }
 
@@ -63,6 +63,18 @@ class SchoolPhase2HandlersTest {
         assertThat(schedule(b, t1, 7, 8).failureError().get().code()).isEqualTo("school.timetable.teacher-conflict");
         assertThat(schedule(a, t2, 7, 8).failureError().get().code()).isEqualTo("school.timetable.classroom-conflict");
         assertThat(schedule(a, t1, 8, 9).isSuccess()).isTrue();
+    }
+
+    @Test
+    void timetable_rejectsTeacherFromDifferentSchool() {
+        SchoolId firstSchool = school();
+        SchoolId secondSchool = school();
+        ClassroomId classroom = classroom(firstSchool, "VII-A");
+        TeacherId otherSchoolTeacher = teacher(secondSchool);
+
+        var result = schedule(classroom, otherSchoolTeacher, 7, 8);
+
+        assertThat(result.failureError().get().code()).isEqualTo("school.teacher.other-school");
     }
 
     @Test
