@@ -27,17 +27,17 @@ class SchoolHandlersTest {
     }
 
     private Result<StudentId> registerStudent(SchoolId school, String nisn) {
-        return new RegisterStudentHandler(schools, students).handle(new RegisterStudentCommand(tenant, school, "Siti",
+        return new RegisterStudentHandler(schools, students, EducationTestSecurity.allowFor(tenant)).handle(new RegisterStudentCommand(tenant, school, "Siti",
                 Gender.PEREMPUAN, LocalDate.of(2012, 5, 5), "Sumedang", Religion.ISLAM, nisn, "100")).toCompletableFuture().join();
     }
 
     private ClassroomId createClassroom(SchoolId school, int capacity, int year) {
-        return new CreateClassroomHandler(schools, classrooms).handle(new CreateClassroomCommand(tenant, school, "VII-A",
+        return new CreateClassroomHandler(schools, classrooms, EducationTestSecurity.allowFor(tenant)).handle(new CreateClassroomCommand(tenant, school, "VII-A",
                 GradeLevel.of(EducationLevel.SMP, 7), AcademicYear.of(year), capacity, null)).toCompletableFuture().join().orElseThrow();
     }
 
     private Result<ClassroomId> enroll(ClassroomId c, StudentId s) {
-        return new EnrollStudentHandler(classrooms, students).handle(new EnrollStudentCommand(tenant, c, s)).toCompletableFuture().join();
+        return new EnrollStudentHandler(classrooms, students, EducationTestSecurity.allowFor(tenant)).handle(new EnrollStudentCommand(tenant, c, s)).toCompletableFuture().join();
     }
 
     @Test
@@ -46,6 +46,19 @@ class SchoolHandlersTest {
                 EducationLevel.SD, Curriculum.KTSP, SchoolOwnership.SWASTA)).toCompletableFuture().join();
         assertThat(r.isFailure()).isTrue();
         assertThat(r.failureError().get().code()).isEqualTo("school.invalid");
+    }
+
+    @Test
+    void registerStudent_rejectsTenantAssertionThatDiffersFromVerifiedContext() {
+        SchoolId school = registerSchool();
+        var command = new RegisterStudentCommand(TenantId.generate(), school, "Siti",
+                Gender.PEREMPUAN, LocalDate.of(2012, 5, 5), "Sumedang", Religion.ISLAM, null, "101");
+
+        var result = new RegisterStudentHandler(schools, students, EducationTestSecurity.allowFor(tenant))
+                .handle(command).toCompletableFuture().join();
+
+        assertThat(result.isFailure()).isTrue();
+        assertThat(result.failureError().get().code()).isEqualTo("education.access.denied");
     }
 
     @Test
@@ -98,7 +111,7 @@ class SchoolHandlersTest {
         ClassroomId c = createClassroom(school, 30, 2025);
         StudentId s = registerStudent(school, "4444444444").orElseThrow();
         enroll(c, s);
-        var handler = new MarkAttendanceHandler(classrooms, sheets);
+        var handler = new MarkAttendanceHandler(classrooms, sheets, EducationTestSecurity.allowFor(tenant));
         LocalDate day = LocalDate.of(2025, 8, 18);
 
         var first = handler.handle(new MarkAttendanceCommand(tenant, c, day, Map.of(s, AttendanceStatus.HADIR), false)).toCompletableFuture().join();

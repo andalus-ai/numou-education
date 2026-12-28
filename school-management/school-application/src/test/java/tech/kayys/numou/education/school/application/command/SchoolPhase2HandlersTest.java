@@ -32,12 +32,12 @@ class SchoolPhase2HandlersTest {
     }
 
     private StudentId student(SchoolId s, String nisn) {
-        return new RegisterStudentHandler(schools, students).handle(new RegisterStudentCommand(tenant, s, "Siti", Gender.PEREMPUAN,
+        return new RegisterStudentHandler(schools, students, EducationTestSecurity.allowFor(tenant)).handle(new RegisterStudentCommand(tenant, s, "Siti", Gender.PEREMPUAN,
                 LocalDate.of(2012, 5, 5), "Sumedang", Religion.ISLAM, nisn, "1")).toCompletableFuture().join().orElseThrow();
     }
 
     private ClassroomId classroom(SchoolId s, String name) {
-        return new CreateClassroomHandler(schools, classrooms).handle(new CreateClassroomCommand(tenant, s, name,
+        return new CreateClassroomHandler(schools, classrooms, EducationTestSecurity.allowFor(tenant)).handle(new CreateClassroomCommand(tenant, s, name,
                 GradeLevel.of(EducationLevel.SMP, 7), AcademicYear.of(2025), 30, null)).toCompletableFuture().join().orElseThrow();
     }
 
@@ -81,19 +81,20 @@ class SchoolPhase2HandlersTest {
         SchoolId s = school();
         ClassroomId c = classroom(s, "VII-A");
         StudentId st = student(s, "0123456789");
-        new EnrollStudentHandler(classrooms, students).handle(new EnrollStudentCommand(tenant, c, st)).toCompletableFuture().join().orElseThrow();
+        new EnrollStudentHandler(classrooms, students, EducationTestSecurity.allowFor(tenant))
+                .handle(new EnrollStudentCommand(tenant, c, st)).toCompletableFuture().join().orElseThrow();
 
-        var open = new OpenReportCardHandler(classrooms, reportCards);
+        var open = new OpenReportCardHandler(classrooms, reportCards, EducationTestSecurity.allowFor(tenant));
         ReportCardId id = open.handle(new OpenReportCardCommand(tenant, c, st, Semester.GANJIL)).toCompletableFuture().join().orElseThrow();
         assertThat(open.handle(new OpenReportCardCommand(tenant, c, st, Semester.GANJIL)).toCompletableFuture().join()
                 .failureError().get().code()).isEqualTo("school.report-card.exists");
         assertThat(open.handle(new OpenReportCardCommand(tenant, c, st, Semester.GENAP)).toCompletableFuture().join().isSuccess()).isTrue();
 
-        var finalizer = new FinalizeReportCardHandler(reportCards);
+        var finalizer = new FinalizeReportCardHandler(reportCards, EducationTestSecurity.allowFor(tenant));
         assertThat(finalizer.handle(new FinalizeReportCardCommand(tenant, id)).toCompletableFuture().join()
                 .failureError().get().code()).isEqualTo("school.report-card.cannot-finalize");
 
-        var record = new RecordReportCardHandler(reportCards);
+        var record = new RecordReportCardHandler(reportCards, EducationTestSecurity.allowFor(tenant));
         assertThat(record.handle(new RecordReportCardCommand(tenant, id, List.of(new SubjectResult("MTK", Score.of(88), Score.of(90), "Baik")),
                 1, 0, 0, "Pertahankan")).toCompletableFuture().join().isSuccess()).isTrue();
         assertThat(finalizer.handle(new FinalizeReportCardCommand(tenant, id)).toCompletableFuture().join().isSuccess()).isTrue();
@@ -104,7 +105,7 @@ class SchoolPhase2HandlersTest {
     @Test
     void reportCard_requiresRosteredStudent() {
         SchoolId s = school();
-        var r = new OpenReportCardHandler(classrooms, reportCards).handle(new OpenReportCardCommand(tenant, classroom(s, "VII-A"),
+        var r = new OpenReportCardHandler(classrooms, reportCards, EducationTestSecurity.allowFor(tenant)).handle(new OpenReportCardCommand(tenant, classroom(s, "VII-A"),
                 student(s, "0123456789"), Semester.GANJIL)).toCompletableFuture().join();
         assertThat(r.failureError().get().code()).isEqualTo("school.report-card.not-rostered");
     }

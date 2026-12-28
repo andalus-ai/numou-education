@@ -2,14 +2,14 @@
 
 Numou Education is the education-domain capability suite in the Numou ecosystem. It supports composable Indonesian education deployments: school information systems (SIS), learning management (LMS), madrasah extensions, pesantren extensions, and combined institutional platforms.
 
-**Repository status:** implementation code, Maven module descriptors, and unit tests are present. Production readiness is not yet established: adapters are predominantly in-memory, database migrations and GitHub Actions workflows are absent from the inspected tree, Security enforcement is wired into four creation use cases only, and Finance integration remains to be completed.
+**Repository status:** implementation code, Maven module descriptors, and unit tests are present. Production readiness is not yet established: adapters are predominantly in-memory, database migrations and GitHub Actions workflows are absent from the inspected tree, Security enforcement is wired into 11 command handlers, but remaining commands and all query/read paths are not yet covered, and Finance integration remains to be completed.
 
 ## Implemented module map
 
 | Module | Maven artifact family | Responsibility |
 |---|---|---|
 | `school-core` | `numou-education-core` | Shared education value objects and identifiers. Its actual shared-kernel scope needs review against the rule that only stable concepts shared by multiple contexts belong here. |
-| `education-security` | `numou-education-security-application` | Shared application-layer integration with Numou Security's verified principal/tenant context and authorization SPI. Used by the first secured creation use cases; broader handler adoption is still in progress. |
+| `education-security` | `numou-education-security-application` | Shared application-layer integration with Numou Security's verified principal/tenant context and authorization SPI. Used by the first secured creation use cases and the current SIS student/classroom/attendance/report-card command slice; broader handler adoption remains in progress. |
 | `school-management` | `numou-school-*` | SIS: school, student, teacher, classroom, attendance, report-card and related school administration capabilities. |
 | `lms` | `numou-lms-*` | Courses, lessons, course enrolment, assignments, submissions, quizzes and learning activity grading. |
 | `school-madrasah` | `numou-madrasah-*` | Optional madrasah profile and curriculum/practice extensions. |
