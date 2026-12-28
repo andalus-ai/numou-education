@@ -33,15 +33,15 @@ class LmsHandlersTest {
     }
 
     private AssignmentId assignment(CourseId course) {
-        return new CreateAssignmentHandler(courses, assignments).handle(new CreateAssignmentCommand(tenant, course, "PR 1",
+        return new CreateAssignmentHandler(courses, assignments, EducationTestSecurity.allowFor(tenant)).handle(new CreateAssignmentCommand(tenant, course, "PR 1",
                 "Kerjakan", NOW.plus(Duration.ofDays(1)), 100, false, true)).toCompletableFuture().join().orElseThrow();
     }
 
     private void enroll(CourseId c, StudentId s) {
-        new EnrollStudentInCourseHandler(courses).handle(new EnrollStudentInCourseCommand(tenant, c, s)).toCompletableFuture().join().orElseThrow();
+        new EnrollStudentInCourseHandler(courses, EducationTestSecurity.allowFor(tenant)).handle(new EnrollStudentInCourseCommand(tenant, c, s)).toCompletableFuture().join().orElseThrow();
     }
 
-    private SubmitAssignmentHandler submitHandler() { return new SubmitAssignmentHandler(assignments, courses, submissions); }
+    private SubmitAssignmentHandler submitHandler() { return new SubmitAssignmentHandler(assignments, courses, submissions, EducationTestSecurity.allowFor(tenant)); }
 
     @Test
     void createCourse_rejectsBlankTitle() {
@@ -54,7 +54,7 @@ class LmsHandlersTest {
     void enroll_failsOnDraftCourse() {
         CourseId id = new CreateCourseHandler(courses, EducationTestSecurity.allowFor(tenant)).handle(new CreateCourseCommand(tenant, SchoolId.generate(), TeacherId.generate(),
                 "IPA", "IPA-1", AcademicYear.of(2025), Semester.GANJIL)).toCompletableFuture().join().orElseThrow();
-        var r = new EnrollStudentInCourseHandler(courses).handle(new EnrollStudentInCourseCommand(tenant, id, StudentId.generate())).toCompletableFuture().join();
+        var r = new EnrollStudentInCourseHandler(courses, EducationTestSecurity.allowFor(tenant)).handle(new EnrollStudentInCourseCommand(tenant, id, StudentId.generate())).toCompletableFuture().join();
         assertThat(r.failureError().get().code()).isEqualTo("lms.course.cannot-enroll");
     }
 
@@ -62,7 +62,7 @@ class LmsHandlersTest {
     void createAssignment_requiresPublishedCourse() {
         CourseId draft = new CreateCourseHandler(courses, EducationTestSecurity.allowFor(tenant)).handle(new CreateCourseCommand(tenant, SchoolId.generate(), TeacherId.generate(),
                 "IPA", "IPA-1", AcademicYear.of(2025), Semester.GANJIL)).toCompletableFuture().join().orElseThrow();
-        var r = new CreateAssignmentHandler(courses, assignments).handle(new CreateAssignmentCommand(tenant, draft, "PR", null,
+        var r = new CreateAssignmentHandler(courses, assignments, EducationTestSecurity.allowFor(tenant)).handle(new CreateAssignmentCommand(tenant, draft, "PR", null,
                 NOW, 100, false, true)).toCompletableFuture().join();
         assertThat(r.failureError().get().code()).isEqualTo("lms.course.not-published");
     }
@@ -104,7 +104,7 @@ class LmsHandlersTest {
         StudentId s = StudentId.generate();
         enroll(c, s);
         SubmissionId sub = submitHandler().handle(new SubmitAssignmentCommand(tenant, a, s, "x", NOW)).toCompletableFuture().join().orElseThrow();
-        var grader = new GradeSubmissionHandler(submissions, assignments);
+        var grader = new GradeSubmissionHandler(submissions, assignments, EducationTestSecurity.allowFor(tenant));
 
         var tooHigh = grader.handle(new GradeSubmissionCommand(tenant, sub, new BigDecimal("150"), "")).toCompletableFuture().join();
         assertThat(tooHigh.failureError().get().code()).isEqualTo("lms.submission.cannot-grade");
@@ -117,7 +117,7 @@ class LmsHandlersTest {
     @Test
     void otherTenantCannotSeeCourse() {
         CourseId c = publishedCourse();
-        var r = new EnrollStudentInCourseHandler(courses).handle(new EnrollStudentInCourseCommand(TenantId.generate(), c, StudentId.generate())).toCompletableFuture().join();
-        assertThat(r.failureError().get().code()).isEqualTo("lms.course.not-found");
+        var r = new EnrollStudentInCourseHandler(courses, EducationTestSecurity.allowFor(tenant)).handle(new EnrollStudentInCourseCommand(TenantId.generate(), c, StudentId.generate())).toCompletableFuture().join();
+        assertThat(r.failureError().get().code()).isEqualTo("education.access.denied");
     }
 }

@@ -4,7 +4,7 @@
 
 ## 1. Repository inventory
 
-The feature-branch tree contains 378 tracked files, including:
+The feature-branch tree contains 671 tracked files, including:
 
 - Root Maven reactor and Education BOM.
 - Five domain capability areas plus the shared education-security application integration: school-core, school-management, LMS, school-madrasah, school-pesantren and education-security.
@@ -14,7 +14,7 @@ The feature-branch tree contains 378 tracked files, including:
 | Module | Main Java files | Test Java files |
 |---|---:|---:|
 | school-core | 19 | 1 |
-| education-security | 2 | 2 |
+| education-security | 3 | 2 |
 | school-management | 73 | 5 |
 | lms | 50 | 5 |
 | school-madrasah | 20 | 3 |
@@ -60,7 +60,7 @@ This prevents these handlers, by themselves, from proving that the caller is aut
 
 **Implemented Security boundary on `main` plus this increment:** a shared `education-security` module now provides `EducationAuthorizationGuard`, which obtains `VerifiedPrincipalContext` from `CurrentPrincipalContextPort`, requires the command's tenant assertion to match the verified tenant, and invokes `AuthorizationServicePort` with the verified principal and tenant. It fails closed for absent context, tenant mismatch, policy denial, or policy evaluation failure. It does not expose policy details and does not turn downstream repository errors into denials.
 
-The guard was first wired into RegisterSchool, CreateCourse, RegisterMadrasahProfile and RegisterPesantren. The current SIS increment additionally wires RegisterStudent, CreateClassroom, EnrollStudent, MarkAttendance, OpenReportCard, RecordReportCard and FinalizeReportCard. The provider registers `education-school`, `education-student`, `education-classroom`, `education-report-card`, `education-course`, `education-madrasah-profile` and `education-pesantren`; all require collection scope evaluation. Collection creation supplies a parent-school or parent-classroom context rather than authorizing a not-yet-persisted aggregate ID. Existing-resource mutations authorize the stable resource type and ID. Tests use explicit verified test contexts, including a tenant-assertion mismatch case. This is still not repository-wide protection: SIS lesson scheduling and fee flows, LMS, Madrasah and Pesantren handlers, and all read/query paths require handler-by-handler audit and migration before production exposure. Existing repository tenant comparisons remain necessary as defense in depth. The Security resource type provider is a CDI bean; actual Quarkus/CDI discovery and the presence of a configured `ResourceAuthorizationPort` still need runtime verification. Actor attribution/audit persistence is not yet implemented by this change.
+The guard initially covered RegisterSchool, CreateCourse, RegisterMadrasahProfile and RegisterPesantren. The SIS increment added RegisterStudent, CreateClassroom, EnrollStudent, MarkAttendance, OpenReportCard, RecordReportCard and FinalizeReportCard. This increment also secures ScheduleLesson, authorizing both the classroom mutation and teacher resource access, and verifies that the teacher belongs to the classroom's school. The LMS increment adds CreateAssignment, CreateQuiz, EnrollStudentInCourse, GradeSubmission, SubmitAssignment and SubmitQuizAttempt. Together, 18 command handlers now use the shared guard. The provider registers stable kebab-case types for school, student, teacher, classroom, report card, course, assignment, quiz, submission, quiz attempt, madrasah profile and pesantren resources. Collection creation supplies a parent resource context; existing-resource mutations authorize the stable resource type and ID. Student-facing LMS flows additionally authorize access to the student resource. Commands derive persisted tenant IDs from `VerifiedPrincipalContext`; command tenant IDs remain consistency assertions. Tests use explicit verified contexts and cover tenant assertion mismatch. This is still not repository-wide protection: SIS fee flows, Madrasah and Pesantren handlers, and any future/current read/query paths still require handler-by-handler review. The LMS application currently exposes command handlers rather than a separate query-handler set; future query handlers must use the same guard. Existing repository tenant checks remain defense in depth. CDI discovery and the configured `ResourceAuthorizationPort`/collection scope evaluator still require runtime verification. Actor attribution/audit persistence is not yet implemented.
 
 ### 3.3 Identity/profile duplication needs a deliberate decision
 
@@ -89,7 +89,7 @@ The inspected `school-core/.../Nik.java` overrode `toString()` to return the ful
 
 ## 5. Recommended sequence
 
-1. **Complete Security boundary:** extend the shared guard to remaining SIS lesson/fee workflows, LMS, Madrasah and Pesantren commands, and every read/query handler. Define stable resource/action identifiers and policy fixtures, derive actor attribution from verified principal context, and add fail-closed tests. Eleven handlers are now guarded; this is not yet complete coverage.
+1. **Complete Security boundary:** extend the guard to remaining SIS fee workflows and Madrasah/Pesantren commands, and review all read/query paths. Define stable resource/action identifiers and policy fixtures, derive actor attribution from verified principal context, and add fail-closed tests. Eighteen command handlers are now guarded; this is not complete repository-wide coverage.
 2. **Finance boundary:** inspect actual Finance public contracts; design fee obligation, invoice, payment and santri-wallet migration without data loss.
 3. **Identity and privacy:** define canonical subject references, guardian relationships, profile ownership and redaction of NIK and other identifiers.
 4. **Persistence and integrity:** select durable adapters, migrations, tenant isolation, transaction boundaries, optimistic locking, uniqueness and idempotency.
@@ -98,4 +98,4 @@ The inspected `school-core/.../Nik.java` overrode `toString()` to return the ful
 
 ## 6. Explicit non-claims
 
-This audit does not claim that the repository builds, tests pass, packages are published, all runtime authorization is wired, or the inspected code is the complete deployed system. The merged Security slice and this feature branch add focused guard tests and verified test-context fixtures, but no Maven build or test command has been run. Findings about individual handlers are limited to the files inspected. Re-audit the full tree before making broad removals or compatibility-breaking changes.
+This audit does not claim that the repository builds, tests pass, packages are published, all runtime authorization is wired, or the inspected code is the complete deployed system. The merged Security slice and subsequent feature branches add focused guard tests and verified test-context fixtures, but no Maven build or test command has been run. Findings about individual handlers are limited to the files inspected. Re-audit the full tree before making broad removals or compatibility-breaking changes.
