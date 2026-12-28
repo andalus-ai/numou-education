@@ -30,7 +30,7 @@ class QuizHandlersTest {
     }
 
     private QuizId quiz(CourseId course, int maxAttempts) {
-        return new CreateQuizHandler(courses, quizzes).handle(new CreateQuizCommand(tenant, course, "Kuis", maxAttempts,
+        return new CreateQuizHandler(courses, quizzes, EducationTestSecurity.allowFor(tenant)).handle(new CreateQuizCommand(tenant, course, "Kuis", maxAttempts,
                 List.of(new QuizQuestion("2+2?", List.of("3", "4"), 1, 10)), true)).toCompletableFuture().join().orElseThrow();
     }
 
@@ -39,12 +39,12 @@ class QuizHandlersTest {
         Course draft = Course.create(CourseId.generate(), tenant, SchoolId.generate(), TeacherId.generate(), "X", "X",
                 AcademicYear.of(2025), Semester.GANJIL);
         courses.save(draft).toCompletableFuture().join();
-        var r = new CreateQuizHandler(courses, quizzes).handle(new CreateQuizCommand(tenant, draft.getId(), "K", 1, List.of(), false))
+        var r = new CreateQuizHandler(courses, quizzes, EducationTestSecurity.allowFor(tenant)).handle(new CreateQuizCommand(tenant, draft.getId(), "K", 1, List.of(), false))
                 .toCompletableFuture().join();
         assertThat(r.failureError().get().code()).isEqualTo("lms.course.not-published");
 
         CourseId ok = publishedCourse(StudentId.generate());
-        var empty = new CreateQuizHandler(courses, quizzes).handle(new CreateQuizCommand(tenant, ok, "K", 1, List.of(), true))
+        var empty = new CreateQuizHandler(courses, quizzes, EducationTestSecurity.allowFor(tenant)).handle(new CreateQuizCommand(tenant, ok, "K", 1, List.of(), true))
                 .toCompletableFuture().join();
         assertThat(empty.failureError().get().code()).isEqualTo("lms.quiz.invalid");
     }
@@ -53,7 +53,7 @@ class QuizHandlersTest {
     void attempt_gradesAndEnforcesLimit() {
         StudentId s = StudentId.generate();
         QuizId q = quiz(publishedCourse(s), 2);
-        var handler = new SubmitQuizAttemptHandler(quizzes, courses, attempts);
+        var handler = new SubmitQuizAttemptHandler(quizzes, courses, attempts, EducationTestSecurity.allowFor(tenant));
         var first = handler.handle(new SubmitQuizAttemptCommand(tenant, q, s, Map.of(0, 0), Instant.now())).toCompletableFuture().join().orElseThrow();
         assertThat(attempts.findById(first).toCompletableFuture().join().get().getEarnedPoints()).isEqualTo(0);
         var second = handler.handle(new SubmitQuizAttemptCommand(tenant, q, s, Map.of(0, 1), Instant.now())).toCompletableFuture().join().orElseThrow();
@@ -65,7 +65,7 @@ class QuizHandlersTest {
     @Test
     void attempt_requiresEnrolment() {
         QuizId q = quiz(publishedCourse(StudentId.generate()), 1);
-        var r = new SubmitQuizAttemptHandler(quizzes, courses, attempts).handle(new SubmitQuizAttemptCommand(tenant, q,
+        var r = new SubmitQuizAttemptHandler(quizzes, courses, attempts, EducationTestSecurity.allowFor(tenant)).handle(new SubmitQuizAttemptCommand(tenant, q,
                 StudentId.generate(), Map.of(), Instant.now())).toCompletableFuture().join();
         assertThat(r.failureError().get().code()).isEqualTo("lms.quiz.not-enrolled");
     }
