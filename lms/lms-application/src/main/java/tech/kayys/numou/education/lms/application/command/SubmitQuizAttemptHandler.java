@@ -47,6 +47,9 @@ public class SubmitQuizAttemptHandler {
                             return Outcomes.<QuizAttemptId>failed("lms.quiz.not-enrolled", "Student is not enrolled in this course");
                         }
                         return attempts.findByQuizAndStudent(quiz.getId(), cmd.studentId()).thenCompose(previous -> {
+                            if (previous.stream().anyMatch(attempt -> !attempt.getTenantId().equals(verified.tenantId()))) {
+                                return Outcomes.<QuizAttemptId>failed("lms.quiz.not-found", "Quiz not found");
+                            }
                             if (previous.size() >= quiz.getMaxAttempts()) {
                                 return Outcomes.<QuizAttemptId>failed("lms.quiz.attempts-exhausted", "No attempts left (max " + quiz.getMaxAttempts() + ")");
                             }
