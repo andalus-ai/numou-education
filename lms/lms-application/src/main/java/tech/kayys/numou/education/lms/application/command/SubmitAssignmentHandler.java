@@ -47,6 +47,9 @@ public class SubmitAssignmentHandler {
                             return Outcomes.<SubmissionId>failed("lms.submission.not-enrolled", "Student is not enrolled in this course");
                         }
                         return submissions.findByAssignmentAndStudent(assignment.getId(), cmd.studentId()).thenCompose(existing -> {
+                            if (existing.isPresent() && !existing.get().getTenantId().equals(verified.tenantId())) {
+                                return Outcomes.<SubmissionId>failed("lms.submission.not-found", "Submission not found");
+                            }
                             Submission submission;
                             try {
                                 if (existing.isPresent()) {
