@@ -10,7 +10,7 @@ class EducationResourceTypeDefinitionProviderTest {
     void declaresStableScopedResourceTypesOwnedByEducationCapabilities() {
         var types = new EducationResourceTypeDefinitionProvider().resourceTypes();
 
-        assertThat(types).hasSize(7);
+        assertThat(types).hasSize(11);
         assertThat(types).allSatisfy(type -> {
             assertThat(type.resourceType()).matches("[a-z][a-z0-9-]*");
             assertThat(type.ownerCapability()).isNotBlank();
